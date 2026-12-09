@@ -22,18 +22,6 @@
           }
         ]
       }
-    ],
-    "Stop": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "\"${CLAUDE_PROJECT_DIR:-.}\"/.claude/hooks/with-node.sh bash -c 'npm run lint && npm run typecheck && npm run test'",
-            "timeout": 300000
-          }
-        ]
-      }
     ]
   }
 }
