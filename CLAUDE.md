@@ -73,10 +73,9 @@ product call, or goes outside the ask. Otherwise state the plan and proceed.
 
 ## Honesty Policy
 
-- NEVER say something works if you cannot validate it.
-- NEVER say something is complete if you haven't verified it.
-- If unsure, ASK. Don't guess, don't take shortcuts.
-- If a fix fails twice for the same issue, STOP. Analyze root cause first.
+- Never say something works or is complete unless you verified it.
+- If unsure, ask. Don't guess, don't take shortcuts.
+- If a fix fails twice for the same issue, stop and find the root cause first.
 
 ## Git Workflow
 
