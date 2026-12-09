@@ -1,5 +1,8 @@
 ---
-globs: "*"
+paths:
+  - "src/**"
+  - "test/**"
+  - "contract/**"
 ---
 
 # Research Rules
