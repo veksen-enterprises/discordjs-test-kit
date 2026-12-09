@@ -9,7 +9,7 @@ Run the completion checklist before declaring work done.
    See `code-quality.md` → Scope Discipline.
 6. **Self-review:** run `/review`.
 7. **Rebase:** `git fetch origin main && git rebase origin/main`. Never merge.
-   Non-trivial conflicts: STOP and ask.
+   Non-trivial conflicts: stop and ask.
 8. **Post-rebase:** re-run tests, typecheck, lint, format.
 9. **Commits:** per `git-workflow.md`.
 10. **Summary:** what was done, which tests cover it, and caveats, including
