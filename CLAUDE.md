@@ -63,13 +63,13 @@ npm run format:check  # oxfmt (check only)
 - A new Route or Dispatch comes with a test that drives it through a stock
   `Client`, never by calling the Mock's internals.
 - Never answer a request with a guess. Without a Route, it's a Gap.
+- How to research a Discord behaviour: `.claude/rules/research.md`.
 
-## Workflow — ALWAYS Follow This Order
+## Done
 
-1. **Research** — Read Discord's docs and the discord.js source first. DO NOT guess. See `.claude/rules/research.md`.
-2. **Plan** — State what you'll do and why BEFORE writing code. Get confirmation on non-trivial changes.
-3. **Implement** — Write the code, with tests for new code.
-4. **Finish** — Run `/finish` before saying done.
+New code has tests, and `/finish` passes. Ask first, and wait, only when a
+change can't be cheaply undone (a deletion, a release or npm publish), is a
+product call, or goes outside the ask. Otherwise state the plan and proceed.
 
 ## Honesty Policy
 
