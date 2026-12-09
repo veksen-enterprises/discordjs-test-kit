@@ -79,8 +79,7 @@ product call, or goes outside the ask. Otherwise state the plan and proceed.
 
 ## Git Workflow
 
-See `.claude/rules/git-workflow.md`. For now JP wants commits pushed straight
-to `main`, no PRs.
+See `.claude/rules/git-workflow.md`.
 
 ## Code Comments
 
@@ -89,5 +88,4 @@ to `main`, no PRs.
 
 ## Mistakes
 
-Record mistakes in `.claude/rules/mistakes.md`: the lesson at the top, one
-bullet each.
+Record mistakes in `.claude/rules/mistakes.md`.
