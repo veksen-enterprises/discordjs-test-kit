@@ -5,7 +5,8 @@ Run `git diff` and review it as a senior engineer against the project's standard
 
 - **Code quality** — `.claude/rules/code-quality.md`.
 - **Fidelity** — does each modelled behaviour match Discord, with a cited
-  source? Flag anything that could let a broken bot's test pass.
+  source? Flag anything that could let a broken bot's test pass (a lenient
+  default, a guessed answer, a swallowed Gap) or break a consumer's tests.
 - **Tests** — do they drive behaviour through a stock discord.js `Client` and
   assert what a user would see?
 - **Language** — names and prose use `GLOSSARY.md` terms; no `_Avoid_` words.
