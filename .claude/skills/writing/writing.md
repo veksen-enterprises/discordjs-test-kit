@@ -10,8 +10,7 @@ Read this before writing prose.
 > ("Explain WHY, not WHAT. No filler. No AI-slop comments.") is the enforced
 > rule for code comments and wins where it applies. This brief is the
 > complementary **voice guide** for all prose — is the writing plain and
-> authored, or padded and generic. Its design counterpart is
-> `design-anti-slop.md`.
+> authored, or padded and generic.
 
 ---
 
