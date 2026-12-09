@@ -18,7 +18,3 @@ globs: "*"
 4. When docs and discord.js disagree, or the docs are silent, say so in the code. Mark the behaviour "inferred, not checked against Discord" until a contract test covers it.
 5. Use subagents for deep research to avoid polluting main context.
 6. Summarize findings before implementing.
-
-## Planning
-
-For non-trivial changes (>20 lines, new feature, architectural): write a plan stating what files change, the approach, and risks. Wait for confirmation.
