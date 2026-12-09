@@ -3,15 +3,15 @@
 A fake Discord (REST + Gateway) that a stock discord.js bot connects to in
 tests. Consumers: sin-bot and the d2armory bot.
 
-**Read `VISION.md` for product direction**: the north star (a passing bot test
+`VISION.md` holds the product direction: the north star (a passing bot test
 means the bot works on Discord), the guiding principle (test the bot as it
 ships), the values (fidelity, speed, tests that read like what users do), the
-non-goals and the open questions. Use it to judge whether a change serves the
-project.
+non-goals and the open questions. Read it when judging whether a change serves
+the project.
 
-**Read `GLOSSARY.md` for the ubiquitous language** (Mock, Model, Rule, Gap,
-Override, Actor, Dispatch, Interaction run, …). Use its canonical terms; honor
-its `_Avoid_` lists, in code names too.
+`GLOSSARY.md` holds the ubiquitous language (Mock, Model, Rule, Gap, Override,
+Actor, Dispatch, Interaction run, …). When naming a concept, use its canonical
+terms and honor its `_Avoid_` lists, in code names too.
 Those terms are for code and contributor docs. The README, the docs site, the skill and
 `src/index.ts`'s JSDoc are read by bot authors: write them in plain words, and don't cite ADRs
 there.
