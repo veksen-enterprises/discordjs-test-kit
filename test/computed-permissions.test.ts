@@ -144,3 +144,27 @@ it("gives an administrator every permission, even in a channel that denies one t
   // Assert
   expect(inChannel.has(Permission.SendMessages, false)).toBe(true);
 });
+
+it("applies a forum's overwrites to the posts in it", async () => {
+  // Arrange
+  const guild = mock.createGuild("g");
+  const help = mock.createForum(guild, "help");
+  const alice = mock.createUser("alice");
+  mock.addMember(guild, alice);
+  const { thread } = mock.as(alice).forumPost(help, { title: "question" });
+  mock.setOverwrite(
+    help,
+    { id: alice.id, type: 1 },
+    { deny: Permission.ReadMessageHistory },
+  );
+  await login();
+
+  // Act
+  const inPost = await permissionsOf(
+    Routes.channelPermissionsMember(thread.id, alice.id),
+  );
+
+  // Assert
+  expect(inPost.has(Permission.ViewChannel)).toBe(true);
+  expect(inPost.has(Permission.ReadMessageHistory)).toBe(false);
+});
