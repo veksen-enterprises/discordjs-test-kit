@@ -12,6 +12,7 @@ export default defineConfig({
       description:
         "A fake Discord that a stock discord.js bot logs in to, so a test runs the bot as it ships.",
       components: {
+        Head: "./src/components/Head.astro",
         SiteTitle: "./src/components/SiteTitle.astro",
       },
       customCss: [

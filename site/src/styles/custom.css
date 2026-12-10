@@ -1,9 +1,47 @@
+/* Until the web fonts arrive, text is set in a local font scaled to their metrics, so lines
+   wrap and sit where they will once the real font swaps in. Liberation is metric-compatible
+   with Arial and Courier New, so one set of numbers covers macOS, Windows and Linux.
+   size-adjust is the width ratio over a docs page's text, measured in Chromium; the overrides
+   are each web font's ascent and descent (hhea, per 1000 units) divided by it. */
+@font-face {
+  font-family: "Archivo Fallback";
+  font-weight: 100 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 98.5%;
+  ascent-override: 89.1%;
+  descent-override: 21.3%;
+  line-gap-override: 0%;
+}
+
+/* Starlight sets headings and bold text at 600, where Archivo is narrower against Arial Bold. */
+@font-face {
+  font-family: "Archivo Fallback";
+  font-weight: 600 900;
+  src:
+    local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 95%;
+  ascent-override: 92.4%;
+  descent-override: 22.1%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono");
+  size-adjust: 100%;
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
 /* Identity: the crash-test target. Yellow #FFC800 and ink #15140F.
    Starlight's :root is the dark theme and [data-theme='light'] overrides it
    (@astrojs/starlight style/props.css). */
 :root {
-  --sl-font: "Archivo Variable", system-ui, sans-serif;
-  --sl-font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --sl-font: "Archivo Variable", "Archivo Fallback", system-ui, sans-serif;
+  --sl-font-mono:
+    "JetBrains Mono Variable", "JetBrains Mono Fallback", ui-monospace,
+    monospace;
 
   --sl-color-accent-low: #3a2f00;
   --sl-color-accent: #d9a300;
