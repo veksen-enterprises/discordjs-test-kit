@@ -1,6 +1,10 @@
 ---
 title: discordjs-test-kit
-description: A fake Discord that a stock discord.js bot logs in to, so a test runs the bot as it ships.
+description: Test discord.js bots against a fake Discord. Run slash commands, click buttons and check replies as a member, without mocking discord.js.
+# Starlight would title this page "discordjs-test-kit | discordjs-test-kit", which says nothing to a search.
+head:
+  - tag: title
+    content: "discordjs-test-kit: test discord.js bots against a fake Discord"
 ---
 
 A fake Discord that a stock discord.js `Client` logs in to, so a test runs the bot as it ships. It runs a real HTTP server (REST) and WebSocket server (Gateway) on `127.0.0.1`, keeps an in-memory model of guilds, channels, members, messages and interactions, and refuses what Discord refuses.
