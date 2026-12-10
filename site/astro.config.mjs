@@ -45,8 +45,6 @@ export default defineConfig({
             "Writing tests for a bot? Install the package and follow the skill it ships at node_modules/discordjs-test-kit/skills/discordjs-test-kit/SKILL.md: the same text as the Testing guide page in these docs.",
           // Collapsing whitespace runs the testing guide's heading into its first paragraph.
           minify: { whitespace: false },
-          // The code samples' type popups would read as code in the text.
-          customSelectors: { all: [".twoslash-popup-container"] },
         }),
         // The reference is generated from the kit's public API on every build, so it can't drift.
         starlightTypeDoc({
