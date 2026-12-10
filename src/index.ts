@@ -792,10 +792,10 @@ class Discord {
    * seconds, naming the threads there.
    * @example const ticket = await discord.waitForThread(supportChannel, "ticket-alice");
    */
-  async waitForThread(
-    channel: TextChannel,
+  async waitForThread<G extends string>(
+    channel: TextChannel<G>,
     name: string | RegExp,
-  ): Promise<Thread> {
+  ): Promise<Thread<G>> {
     const state = this.mock.state;
     const threads = () =>
       [...state.channels.values()].filter(
