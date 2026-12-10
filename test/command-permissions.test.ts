@@ -131,3 +131,23 @@ it("lets the owner and an administrator run a command for administrators only", 
   expect(byOwner.content).toBe("done");
   expect(byAdmin.content).toBe("done");
 });
+
+it("refuses a command to a member who holds only one of the permissions it needs", async () => {
+  const { guild, general, alice } = await start();
+  await client.guilds.cache.get(guild.id)!.commands.create(
+    new SlashCommandBuilder()
+      .setName("purge")
+      .setDescription("purge")
+      .setDefaultMemberPermissions(
+        PermissionFlagsBits.ManageMessages | PermissionFlagsBits.ManageThreads,
+      )
+      .toJSON(),
+  );
+  mock.createRole(guild, "moderators", PermissionFlagsBits.ManageMessages, [
+    alice,
+  ]);
+
+  expect(() => mock.as(alice).slashCommand(general, "purge", {})).toThrow(
+    "it needs permissions",
+  );
+});
