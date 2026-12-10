@@ -197,3 +197,27 @@ it("lets one role's overwrite allow what another role's overwrite denies", async
   // Assert
   expect(inChannel.has(Permission.AddReactions)).toBe(true);
 });
+
+it("ignores the overwrite of a role the member doesn't hold", async () => {
+  // Arrange
+  const guild = mock.createGuild("g");
+  const general = mock.createTextChannel(guild, "general");
+  const alice = mock.createUser("alice");
+  mock.addMember(guild, alice);
+  const mods = mock.createRole(guild, "mods", 0n);
+  mock.setOverwrite(
+    general,
+    { id: mods.id, type: 0 },
+    { allow: Permission.ManageMessages, deny: Permission.SendMessages },
+  );
+  await login();
+
+  // Act
+  const inChannel = await permissionsOf(
+    Routes.channelPermissionsMember(general.id, alice.id),
+  );
+
+  // Assert
+  expect(inChannel.has(Permission.ManageMessages)).toBe(false);
+  expect(inChannel.has(Permission.SendMessages)).toBe(true);
+});
