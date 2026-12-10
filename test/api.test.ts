@@ -801,6 +801,27 @@ it("lets a moderator kick a member, which the audit log credits to them", async 
   expect(log.entries.first()?.executor?.username).toBe("mod");
 });
 
+it("refuses a moderator's kick of a member whose highest role is the same as theirs", async () => {
+  const discord = await createDiscord();
+  const server = discord.guild("Titan");
+  const mod = discord.member(server, "mod", {
+    permissions: Permission.KickMembers,
+  });
+  const senior = discord.role(server, "senior");
+  const alice = discord.member(server, "alice", { roles: [senior] });
+  const { client } = createBot(discord.clientOptions);
+  await discord.start(client, {
+    commands,
+    permissions: Permission.ManageRoles,
+  });
+  // senior is made after mod, to outrank mod's own role, and the facade can't give an existing member a role.
+  await client.guilds.cache
+    .get(server.id)!
+    .members.addRole({ user: mod.id, role: senior.id });
+
+  expect(() => mod.kick(alice)).toThrow("a higher role");
+});
+
 it("picks roles in a role select by handle, and refuses a member there", async () => {
   const discord = await createDiscord();
   const server = discord.guild("SIN");
