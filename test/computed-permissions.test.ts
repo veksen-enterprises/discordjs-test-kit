@@ -121,3 +121,26 @@ it("refuses an unknown user with 10013 and an unknown role with 10011", async ()
   await expect(user).rejects.toMatchObject({ code: 10013 });
   await expect(role).rejects.toMatchObject({ code: 10011 });
 });
+
+it("gives an administrator every permission, even in a channel that denies one to everyone", async () => {
+  // Arrange
+  const guild = mock.createGuild("g");
+  const general = mock.createTextChannel(guild, "general");
+  const alice = mock.createUser("alice");
+  mock.addMember(guild, alice);
+  mock.createRole(guild, "admins", Permission.Administrator, [alice]);
+  mock.setOverwrite(
+    general,
+    { id: guild.id, type: 0 },
+    { deny: Permission.SendMessages },
+  );
+  await login();
+
+  // Act
+  const inChannel = await permissionsOf(
+    Routes.channelPermissionsMember(general.id, alice.id),
+  );
+
+  // Assert
+  expect(inChannel.has(Permission.SendMessages, false)).toBe(true);
+});
