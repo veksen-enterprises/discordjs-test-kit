@@ -408,6 +408,33 @@ it("refuses to replace a channel's overwrites with one allowing what only the ch
   expect((await refusal(set)).code).toBe(50013);
 });
 
+it("refuses to replace a channel's overwrites with one allowing what the bot doesn't hold when the channel's Manage Roles overwrite is someone else's", async () => {
+  // Arrange
+  const { guild, record, alice } = await start(
+    Permission.ManageChannels | Permission.ManageRoles,
+  );
+  const mods = mock.createTextChannel(record, "mods");
+  mock.setOverwrite(
+    mods,
+    { id: alice.id, type: 1 },
+    { allow: Permission.ManageRoles },
+  );
+  const channel = await guild.channels.fetch(mods.id);
+  if (channel?.type !== ChannelType.GuildText) throw new Error("text");
+
+  // Act
+  const set = channel.permissionOverwrites.set([
+    {
+      id: alice.id,
+      type: OverwriteType.Member,
+      allow: [Permission.BanMembers],
+    },
+  ]);
+
+  // Assert
+  expect((await refusal(set)).code).toBe(50013);
+});
+
 it("deletes the banned member's messages from the window the bot asks for, and keeps older ones", async () => {
   // Arrange
   const { guild, record, alice } = await start(Permission.BanMembers);
