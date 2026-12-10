@@ -1,0 +1,18 @@
+---
+title: A moderation command
+description: "A /timeout command: who may run it, and what happens when the bot itself lacks the permission."
+sidebar:
+  order: 1
+---
+
+import Sample from "../../../components/Sample.astro";
+
+A moderation command has three outcomes worth a test each: it works for a moderator, the Discord app refuses it to everyone else, and the bot says something useful when its own role can't do it. The bot and its tests are in one file here; in your repo the bot lives in its own module.
+
+<Sample name="recipe-moderation" />
+
+## What to notice
+
+- `setDefaultMemberPermissions` is enforced. A member without Timeout Members gets the error the Discord app would show, so `runCommand` rejects.
+- `start(client, { permissions })` is what the bot's invite link grants. Leave a permission out and the bot's call fails with 50013, as it does on a server where an admin unticked it.
+- To check what changed on Discord, fetch it through the bot's client with `force: true`. That asks the fake Discord, not the bot's cache.

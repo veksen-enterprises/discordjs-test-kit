@@ -1,0 +1,18 @@
+---
+title: Report a message
+description: An Apps-menu command that opens a form and sends the report to the moderators.
+sidebar:
+  order: 5
+---
+
+import Sample from "../../../components/Sample.astro";
+
+A report flow chains three things: a message command from the Apps menu, a form (a modal), and a post in a staff channel. The bot and its tests are in one file here; in your repo the bot lives in its own module.
+
+<Sample name="recipe-report-form" />
+
+## What to notice
+
+- `runMessageCommand(channel, name, message)` is a right-click on the message, then Apps, then the command.
+- When the bot answers with a form, pass what the member types as the last argument, by field label. The call then resolves with the bot's answer to the submitted form.
+- `waitForMessage` matches embed text too: the title, description, fields and footer.
