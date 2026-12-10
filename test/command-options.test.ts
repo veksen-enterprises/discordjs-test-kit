@@ -7,10 +7,12 @@ import {
   Client,
   Events,
   GatewayIntentBits,
+  PermissionFlagsBits,
+  PermissionsBitField,
   SlashCommandBuilder,
 } from "discord.js";
 import { expect, it } from "vitest";
-import { createDiscord } from "../src/index.js";
+import { createDiscord, Permission } from "../src/index.js";
 
 const commands = [
   new SlashCommandBuilder()
@@ -41,6 +43,16 @@ const commands = [
         .setRequired(true)
         .addChannelTypes(ChannelType.GuildVoice),
     ),
+  new SlashCommandBuilder()
+    .setName("announce-in")
+    .setDescription("Pick where to announce")
+    .addChannelOption((o) =>
+      o
+        .setName("where")
+        .setDescription("Text channel")
+        .setRequired(true)
+        .addChannelTypes(ChannelType.GuildText),
+    ),
 ].map((c) => c.toJSON());
 
 function createBot(options: object) {
@@ -48,6 +60,25 @@ function createBot(options: object) {
     intents: [GatewayIntentBits.Guilds],
     ...options,
   });
+  // discord.js 14.26.4, the oldest version the kit supports, drops a picked channel's
+  // permissions; the raw packet still has them.
+  const pickedPermissions = new Map<string, string>();
+  client.on(
+    Events.Raw,
+    (packet: {
+      t?: string;
+      d: {
+        id: string;
+        data?: {
+          resolved?: { channels?: Record<string, { permissions: string }> };
+        };
+      };
+    }) => {
+      if (packet.t !== "INTERACTION_CREATE") return;
+      const [channel] = Object.values(packet.d.data?.resolved?.channels ?? {});
+      if (channel) pickedPermissions.set(packet.d.id, channel.permissions);
+    },
+  );
   client.on(Events.InteractionCreate, async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
     if (interaction.commandName === "autorole") {
@@ -67,6 +98,19 @@ function createBot(options: object) {
     if (interaction.commandName === "jointocreate") {
       const hub = interaction.options.getChannel("hub", true);
       await interaction.reply(`Hub is ${hub.name}.`);
+    }
+    if (
+      interaction.commandName === "announce-in" &&
+      interaction.inCachedGuild()
+    ) {
+      const where = interaction.options.getChannel("where", true);
+      const picked = pickedPermissions.get(interaction.id);
+      const canPost =
+        picked &&
+        new PermissionsBitField(BigInt(picked)).has(
+          PermissionFlagsBits.SendMessages,
+        );
+      await interaction.reply(`You can post in ${where.name}: ${canPost}.`);
     }
   });
   return client;
@@ -154,4 +198,21 @@ it("takes a voice channel where the option offers only voice channels", async ()
 
   // Assert
   expect(reply.content).toBe("Hub is Lobby.");
+});
+
+it("gives the picked channel the permissions of the member who ran the command, not the bot's", async () => {
+  // Arrange
+  const discord = await createDiscord();
+  const server = discord.guild("Titan");
+  const general = discord.textChannel(server, "general");
+  const news = discord.textChannel(server, "news");
+  const alice = discord.member(server, "Alice");
+  discord.deny(news, alice, Permission.SendMessages);
+  await discord.start(createBot(discord.clientOptions), { commands });
+
+  // Act
+  const reply = await alice.runCommand(general, "announce-in", { where: news });
+
+  // Assert
+  expect(reply.content).toBe("You can post in news: false.");
 });
