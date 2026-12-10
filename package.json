@@ -1,17 +1,23 @@
 {
   "name": "discordjs-test-kit",
   "version": "0.6.1",
-  "description": "A fake Discord (REST + Gateway) that discord.js bots connect to in tests",
+  "description": "Test discord.js bots against a fake Discord: run slash commands, click buttons and check replies as a member, without mocking discord.js",
   "keywords": [
+    "bot-testing",
     "discord",
+    "discord-api",
+    "discord-bot",
     "discord.js",
+    "discordjs",
     "fake",
+    "integration-testing",
     "mock",
+    "slash-commands",
     "test",
     "testing",
     "vitest"
   ],
-  "homepage": "https://github.com/veksen-enterprises/discordjs-test-kit#readme",
+  "homepage": "https://discordjs-test-kit.pages.dev",
   "bugs": {
     "url": "https://github.com/veksen-enterprises/discordjs-test-kit/issues"
   },
