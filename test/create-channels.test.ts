@@ -20,6 +20,9 @@ const commands = [
   new SlashCommandBuilder()
     .setName("lockdown-role")
     .setDescription("Hand out Manage Roles"),
+  new SlashCommandBuilder()
+    .setName("lock-settings")
+    .setDescription("Keep Manage Server out of a channel"),
 ].map((c) => c.toJSON());
 
 function createBot(options: object) {
@@ -64,6 +67,18 @@ function createBot(options: object) {
         });
         await interaction.reply("Created.");
       }
+      if (interaction.commandName === "lock-settings") {
+        await guild.channels.create({
+          name: "settings",
+          permissionOverwrites: [
+            {
+              id: guild.roles.everyone,
+              deny: [PermissionFlagsBits.ManageGuild],
+            },
+          ],
+        });
+        await interaction.reply("Created.");
+      }
     } catch (error) {
       await interaction.reply(`Failed: ${(error as Error).message}`);
     }
@@ -102,6 +117,24 @@ it("refuses an overwrite granting Manage Roles from a bot that isn't an administ
 
   // Act
   const reply = await owner.runCommand(general, "lockdown-role");
+
+  // Assert
+  expect(reply.content).toBe("Failed: Missing Permissions");
+});
+
+it("refuses to create a channel whose overwrite denies a permission the bot doesn't hold", async () => {
+  // Arrange
+  const discord = await createDiscord();
+  const server = discord.guild("Titan");
+  const general = discord.textChannel(server, "general");
+  const owner = discord.owner(server);
+  await discord.start(createBot(discord.clientOptions), {
+    commands,
+    permissions: Permission.ManageChannels,
+  });
+
+  // Act
+  const reply = await owner.runCommand(general, "lock-settings");
 
   // Assert
   expect(reply.content).toBe("Failed: Missing Permissions");
