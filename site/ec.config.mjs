@@ -2,6 +2,9 @@ import { resolve } from "node:path";
 import { defineEcConfig } from "@astrojs/starlight/expressive-code";
 import ecTwoSlash from "expressive-code-twoslash";
 
+// How TypeScript's hover text starts for a variable, a parameter or an object literal's key.
+const local = /^(const |let |var |\(parameter\) |\(property\) )/;
+
 export default defineEcConfig({
   defaultProps: { wrap: true },
   plugins: [
@@ -10,6 +13,11 @@ export default defineEcConfig({
     ecTwoSlash({
       tsConfigPath: "../tsconfig.json",
       twoslashOptions: {
+        // No hovers on locals, parameters and object keys: they repeat what the line already
+        // says, and they tripled a recipe page's HTML. API names keep theirs, documented or not
+        // (interaction.reply has no docs in discord.js's typings).
+        filterNode: (node) =>
+          node.type !== "hover" || Boolean(node.docs) || !local.test(node.text),
         compilerOptions: {
           module: 99, // ESNext
           moduleResolution: 100, // Bundler
