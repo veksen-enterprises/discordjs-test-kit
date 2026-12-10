@@ -17,17 +17,16 @@ npm run build     # static site in site/dist
 ## Deploying to Cloudflare Pages
 
 CI builds the site on every push and pull request. On `main`, after the kit's checks pass, it
-uploads `site/dist` to the Pages project `discordjs-test-kit` with `wrangler pages deploy`. The
-upload is skipped until the `SITE_URL` variable exists, so steps 1 to 3 can happen in any order.
+creates the Pages project `discordjs-test-kit` if it doesn't exist yet (as a direct-upload project,
+no Git connection), then uploads `site/dist` to it with `wrangler pages deploy`. Both steps are
+skipped until the `SITE_URL` variable exists.
 
-1. Create the project once, as a direct-upload project (no Git connection):
-   `npx wrangler pages project create discordjs-test-kit --production-branch=main`.
-   Its address is `https://discordjs-test-kit.pages.dev` if that name is free; Wrangler prints the
-   real one.
-2. In Cloudflare, create an API token with **Account > Cloudflare Pages > Edit**. Add it and the
+1. In Cloudflare, create an API token with **Account > Cloudflare Pages > Edit**. Add it and the
    account id as repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
-3. Add the repository variable `SITE_URL` with the address from step 1 (or the custom domain).
-   The next push to `main` deploys.
+2. Add the repository variable `SITE_URL`: `https://discordjs-test-kit.pages.dev`, or the custom
+   domain. If that `pages.dev` name is taken, the deploy log prints the real address: set
+   `SITE_URL` to it so `llms.txt`, the sitemap and `robots.txt` point there.
+3. Push to `main`, or re-run the latest CI run on `main`.
 
 To deploy by hand instead: `SITE_URL=https://… npm run build`, then
 `npx wrangler pages deploy dist --project-name=discordjs-test-kit --branch=main`.
