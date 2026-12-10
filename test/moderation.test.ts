@@ -174,6 +174,21 @@ it("refuses to set a member's roles to include the bot's highest role", async ()
   expect(record.members.get(alice.id)!.roles).not.toContain(top.id);
 });
 
+it("refuses to give a member the bot's highest role", async () => {
+  // Arrange
+  const { guild, record, alice } = await start(Permission.ManageRoles);
+  const member = await guild.members.fetch(alice.id);
+  // Made after the bot's invite role, so it is the bot's highest.
+  const top = mock.createRole(record, "staff", 0n, [mock.state.bot]);
+
+  // Act
+  const added = member.roles.add(top.id);
+
+  // Assert
+  expect((await refusal(added)).code).toBe(50013);
+  expect(record.members.get(alice.id)!.roles).not.toContain(top.id);
+});
+
 it("creates a role just above @everyone, edits and deletes it, and refuses to grant what the bot lacks", async () => {
   const { guild, record, alice } = await start(Permission.ManageRoles);
   const created = once(client, Events.GuildRoleCreate);
