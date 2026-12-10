@@ -1,20 +1,29 @@
-import { expect, it } from "vitest";
-import { runnable } from "../src/internal/runnable-clock.js";
+import { afterEach, expect, it, vi } from "vitest";
 
-it("runs a wait shorter than a tick when it's due, not on the next 5ms tick", async () => {
-  // Arrange
-  const order: string[] = [];
-  const done = new Promise<void>((resolve) =>
-    setTimeout(() => {
-      order.push("4ms timer");
-      resolve();
-    }, 4),
-  );
+// The clock keeps one instance per process under this key; the test loads a fresh one.
+const KEY = Symbol.for("discordjs-test-kit.runnable-clock");
+const store = globalThis as Record<symbol, unknown>;
+const shared = store[KEY];
+
+afterEach(() => {
+  store[KEY] = shared;
+  vi.unstubAllGlobals();
+});
+
+it("wakes when a wait shorter than a tick is due, not on the next 5ms tick", async () => {
+  // Arrange: a clock that takes this spy as its setTimeout when it loads
+  const delays: number[] = [];
+  vi.stubGlobal("setTimeout", (fn: () => void, ms: number) => {
+    delays.push(ms);
+    return { unref() {} } as unknown as ReturnType<typeof setTimeout>;
+  });
+  delete store[KEY];
+  vi.resetModules();
+  const { runnable } = await import("../src/internal/runnable-clock.js");
 
   // Act
-  runnable.setTimeout(() => order.push("1ms wait"), 1);
-  await done;
+  runnable.setTimeout(() => {}, 1);
 
-  // Assert
-  expect(order).toEqual(["1ms wait", "4ms timer"]);
+  // Assert: the clock arms its timer for the wait, about 1ms away
+  expect(delays.at(-1)).toBeLessThanOrEqual(1);
 });
