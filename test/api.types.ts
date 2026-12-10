@@ -142,6 +142,12 @@ alice.react(dm, "✅");
 const held: Message = await alice.runCommand(challengesChannel, "join");
 void held.content;
 
+// The bot's voice channel is in the server asked about
+const botIn = discord.botVoiceChannel(server);
+if (botIn) alice.joinVoice(botIn);
+// @ts-expect-error
+if (botIn) carol.joinVoice(botIn);
+
 // Commands as discord.js builds them, as a builder or as its own command data
 const client = new Client({ intents: [], ...discord.clientOptions });
 const ping = new SlashCommandBuilder().setName("ping").setDescription("p");
