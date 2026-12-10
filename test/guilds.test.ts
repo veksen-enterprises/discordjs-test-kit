@@ -221,3 +221,18 @@ it("trims the spaces around a channel name the bot gives, as Discord does", asyn
   // Assert
   expect(channel.name).toBe("welcome");
 });
+
+it("tells the bot the guild changed when it edits the widget", async () => {
+  // Arrange
+  const record = mock.createGuild("g");
+  mock.grantBot(Permission.ManageGuild);
+  await login();
+  const guild = client.guilds.cache.get(record.id)!;
+  const updated = once(client, Events.GuildUpdate);
+
+  // Act
+  await guild.setWidgetSettings({ enabled: true, channel: null });
+
+  // Assert
+  expect((await updated)[1].widgetEnabled).toBe(true);
+});

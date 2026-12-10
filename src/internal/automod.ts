@@ -43,6 +43,42 @@ const MAX_PER_GUILD: Partial<Record<AutoModerationRuleTriggerType, number>> = {
   [AutoModerationRuleTriggerType.MentionSpam]: 1,
 };
 
+/**
+ * What Discord stores from a rule's body (contract run 48617148198): a Keyword rule's metadata
+ * gets every list, empty when not sent.
+ */
+const stored = (
+  triggerType: AutoModerationRuleTriggerType,
+  body: Pick<Partial<Rule>, "trigger_metadata">,
+): Pick<Partial<Rule>, "trigger_metadata"> =>
+  body.trigger_metadata !== undefined
+    ? {
+        trigger_metadata:
+          triggerType === AutoModerationRuleTriggerType.Keyword
+            ? {
+                keyword_filter: [],
+                regex_patterns: [],
+                allow_list: [],
+                ...body.trigger_metadata,
+              }
+            : body.trigger_metadata,
+      }
+    : {};
+
+/**
+ * The rule as Create answers and announces it: a Block Message action's metadata also has
+ * `custom_message: null`, which Get, List, Modify and the later events leave out (contract runs
+ * 48617148198 and 48618315147).
+ */
+const asCreated = (rule: Rule): Rule => ({
+  ...rule,
+  actions: rule.actions.map((a) =>
+    a.type === AutoModerationActionType.BlockMessage
+      ? { ...a, metadata: { custom_message: null, ...a.metadata } }
+      : a,
+  ),
+});
+
 const rulesIn = (mock: DiscordMock, guildId: string) =>
   [...mock.state.autoModRules.values()].filter((r) => r.guild_id === guildId);
 
@@ -399,7 +435,9 @@ export function registerAutoModRoutes(
         creator_id: state.bot.id,
         event_type: body.event_type,
         trigger_type: body.trigger_type,
-        trigger_metadata: body.trigger_metadata ?? {},
+        ...(stored(body.trigger_type, {
+          trigger_metadata: body.trigger_metadata ?? {},
+        }) as Pick<Rule, "trigger_metadata">),
         actions: body.actions,
         enabled: body.enabled ?? false,
         exempt_roles: body.exempt_roles ?? [],
@@ -410,7 +448,7 @@ export function registerAutoModRoutes(
         mock,
         guild,
         GatewayDispatchEvents.AutoModerationRuleCreate,
-        rule,
+        asCreated(rule),
       );
       recordAudit(mock, guild, {
         action_type: AuditLogEvent.AutoModerationRuleCreate,
@@ -418,7 +456,7 @@ export function registerAutoModRoutes(
         target_id: rule.id,
         reason: reasonOf(req),
       });
-      return respond.json(rule);
+      return respond.json(asCreated(rule));
     }),
   );
 
@@ -444,6 +482,7 @@ export function registerAutoModRoutes(
       ] as const;
       for (const key of editable)
         if (body[key] !== undefined) Object.assign(rule, { [key]: body[key] });
+      Object.assign(rule, stored(rule.trigger_type, body));
       announceRule(
         mock,
         guild,

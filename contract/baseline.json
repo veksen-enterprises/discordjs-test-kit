@@ -293,8 +293,6 @@
   "rest.getGuild.roles[].tags: missing in mock (Discord: object)",
   "rest.getGuild.theme: missing in mock (Discord: null)",
   "rest.getGuild.verification_role_id: missing in mock (Discord: null)",
-  "rest.getGuild.widget_channel_id: missing in mock (Discord: null)",
-  "rest.getGuild.widget_enabled: missing in mock (Discord: boolean)",
   "rest.getGuildCommand.description_localizations: missing in mock (Discord: null)",
   "rest.getGuildCommand.name_localizations: missing in mock (Discord: null)",
   "rest.getGuildCommand.nsfw: missing in mock (Discord: boolean)",

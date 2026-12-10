@@ -117,7 +117,8 @@ export function registerMessageRoutes(
   );
 
   // Pin and Unpin Message need PIN_MESSAGES, split from MANAGE_MESSAGES on 2026-02-23
-  // (discord-api-docs change-log). 204, fires CHANNEL_PINS_UPDATE. Pinning a pinned message,
+  // (discord-api-docs change-log). 204, fires CHANNEL_PINS_UPDATE, and MESSAGE_UPDATE with the
+  // message's new `pinned` (contract run 48617148198). Pinning a pinned message,
   // or unpinning one that isn't, is answered 204 without an event (inferred, not checked).
   const pin = authed((req) => {
     const { refused, channel, message } = target(req, Permission.PinMessages);
@@ -132,6 +133,7 @@ export function registerMessageRoutes(
     message.pinned = true;
     pinnedAt.set(message.id, new Date().toISOString());
     announcePins(channel);
+    gateway.dispatchMessage("MESSAGE_UPDATE", message);
     return respond.noContent();
   });
   const unpin = authed((req) => {
@@ -141,6 +143,7 @@ export function registerMessageRoutes(
     message.pinned = false;
     pinnedAt.delete(message.id);
     announcePins(channel);
+    gateway.dispatchMessage("MESSAGE_UPDATE", message);
     return respond.noContent();
   });
   rest.route("PUT", "/channels/:channelId/messages/pins/:messageId", pin);
