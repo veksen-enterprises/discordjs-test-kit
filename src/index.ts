@@ -1068,7 +1068,9 @@ class Discord {
   }
 
   /** The voice or stage channel the bot is in, in `guild`, or null. */
-  botVoiceChannel(guild: Guild): VoiceChannel | StageChannel | null {
+  botVoiceChannel<G extends string>(
+    guild: Guild<G>,
+  ): VoiceChannel<G> | StageChannel<G> | null {
     const voice = this.mock.state.voiceStates
       .get(guild.id)
       ?.get(this.mock.state.bot.id);
