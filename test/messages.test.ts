@@ -180,6 +180,28 @@ it("refuses a reply to a message that isn't in the channel, naming the reference
   });
 });
 
+it("refuses a reply without Read Message History, even with Send Messages", async () => {
+  // Arrange
+  const { general, channel, alice } = await start(
+    Permission.SendMessages | Permission.ReadMessageHistory,
+  );
+  const posted = mock.as(alice).sendMessage(general, "anyone around?");
+  mock.setOverwrite(
+    general,
+    { id: mock.state.bot.id, type: 1 },
+    { deny: Permission.ReadMessageHistory },
+  );
+
+  // Act
+  const sent = channel.send({
+    content: "here",
+    reply: { messageReference: posted.id },
+  });
+
+  // Assert
+  expect((await refusal(sent)).code).toBe(50013);
+});
+
 it("refuses to list who reacted without Read Message History, with Missing Access", async () => {
   // Arrange
   const { general, channel, alice } = await start(
