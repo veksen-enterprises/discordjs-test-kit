@@ -249,3 +249,27 @@ it("lets a member's own overwrite allow what their role's overwrite denies", asy
   // Assert
   expect(inChannel.has(Permission.SendMessages)).toBe(true);
 });
+
+it("takes away what a role's overwrite denies, even when @everyone grants it", async () => {
+  // Arrange
+  const guild = mock.createGuild("g");
+  const general = mock.createTextChannel(guild, "general");
+  const alice = mock.createUser("alice");
+  mock.addMember(guild, alice);
+  const newcomers = mock.createRole(guild, "newcomers", 0n, [alice]);
+  mock.setOverwrite(
+    general,
+    { id: newcomers.id, type: 0 },
+    { deny: Permission.ReadMessageHistory },
+  );
+  await login();
+
+  // Act
+  const inChannel = await permissionsOf(
+    Routes.channelPermissionsMember(general.id, alice.id),
+  );
+
+  // Assert
+  expect(inChannel.has(Permission.ViewChannel)).toBe(true);
+  expect(inChannel.has(Permission.ReadMessageHistory)).toBe(false);
+});
