@@ -178,7 +178,11 @@ export function editScheduledEvent(
   guild: GuildRecord,
   user: APIUser,
   event: APIGuildScheduledEvent,
-  changes: { name?: string; description?: string; start?: Date },
+  changes: {
+    name?: string | undefined;
+    description?: string | undefined;
+    start?: Date | undefined;
+  },
 ) {
   requireEventPermissions(mock, guild, user, event, "edit");
   // Status transitions: a COMPLETED or CANCELED event "can no longer be updated".

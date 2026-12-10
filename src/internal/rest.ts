@@ -15,11 +15,11 @@ export interface RestRequest {
 export interface RestResponse {
   status: number;
   body?: unknown;
-  headers?: Record<string, string>;
+  headers?: Record<string, string> | undefined;
   /** Raw bytes instead of a JSON body, e.g. an attachment on the CDN. */
-  file?: { data: Uint8Array; contentType: string };
+  file?: { data: Uint8Array; contentType: string } | undefined;
   /** Kill the connection instead of answering: "fin" closes it cleanly, "rst" resets it (ECONNRESET). */
-  dropConnection?: "fin" | "rst";
+  dropConnection?: "fin" | "rst" | undefined;
 }
 
 export type RestHandler = (
@@ -72,8 +72,8 @@ export const respond = {
   /** 429 with the headers @discordjs/rest reads (Retry-After, X-RateLimit-Global/-Scope). */
   rateLimited: (opts: {
     retryAfter: number;
-    global?: boolean;
-    scope?: "user" | "global" | "shared";
+    global?: boolean | undefined;
+    scope?: "user" | "global" | "shared" | undefined;
   }): RestResponse => ({
     status: 429,
     headers: {

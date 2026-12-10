@@ -116,9 +116,9 @@ function permissionNames(bits: bigint) {
 }
 
 export interface UserMessage {
-  content?: string;
-  files?: FileUpload[];
-  replyTo?: APIMessage;
+  content?: string | undefined;
+  files?: FileUpload[] | undefined;
+  replyTo?: APIMessage | undefined;
 }
 
 export interface DiscordMockOptions {

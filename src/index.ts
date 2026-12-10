@@ -291,7 +291,7 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    */
   postInForum(
     forum: Forum<G>,
-    post: UserMessage & { title: string; tags?: string[] },
+    post: UserMessage & { title: string; tags?: string[] | undefined },
   ): { thread: Thread<G>; message: Message<G> };
   /**
    * Reacts to `message` with a unicode emoji. The bot hears `messageReactionAdd` with
@@ -432,7 +432,10 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * Manage Channels there. Pass the code to `discord.member(…, { invite })` for someone to join.
    * @example const code = alice.createInvite(general, { maxUses: 1 });
    */
-  createInvite(channel: TextChannel<G>, options?: { maxUses?: number }): string;
+  createInvite(
+    channel: TextChannel<G>,
+    options?: { maxUses?: number | undefined },
+  ): string;
   /**
    * Creates a scheduled event starting at `start`, in voice channel `where` or at a place outside
    * Discord named by the string. Needs Create Events (and View Channel and Connect in the channel).
@@ -452,9 +455,9 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
   editEvent(
     event: ScheduledEvent<G>,
     changes: {
-      name?: string;
-      description?: string;
-      start?: Date;
+      name?: string | undefined;
+      description?: string | undefined;
+      start?: Date | undefined;
     },
   ): void;
   /** Deletes an event; the bot hears `guildScheduledEventDelete`. Like `editEvent`. */
@@ -630,13 +633,13 @@ class Discord {
     guild: Guild<G>,
     name: string,
     options: {
-      nickname?: string;
-      permissions?: bigint;
-      roles?: Role<NoInfer<G>>[];
-      invite?: string;
-      inactiveDays?: number;
-      bot?: boolean;
-      addedBy?: Member<NoInfer<G>>;
+      nickname?: string | undefined;
+      permissions?: bigint | undefined;
+      roles?: Role<NoInfer<G>>[] | undefined;
+      invite?: string | undefined;
+      inactiveDays?: number | undefined;
+      bot?: boolean | undefined;
+      addedBy?: Member<NoInfer<G>> | undefined;
     } = {},
   ): Member<G> {
     const user = this.mock.createUser(name, { bot: options.bot });
@@ -698,9 +701,9 @@ class Discord {
   async start(
     client: Client,
     options: {
-      commands?: readonly ApplicationCommandDataResolvable[];
-      permissions?: bigint;
-      appOwner?: Member;
+      commands?: readonly ApplicationCommandDataResolvable[] | undefined;
+      permissions?: bigint | undefined;
+      appOwner?: Member | undefined;
     } = {},
   ): Promise<void> {
     this.client = client;
@@ -1382,7 +1385,7 @@ class MemberActor {
 
   postInForum(
     forum: Forum,
-    post: UserMessage & { title: string; tags?: string[] },
+    post: UserMessage & { title: string; tags?: string[] | undefined },
   ): { thread: Thread; message: APIMessage } {
     const { thread, message } = this.actor().forumPost(
       this.mock.state.requireChannel(forum.id),
@@ -1476,7 +1479,7 @@ class MemberActor {
 
   createInvite(
     channel: TextChannel,
-    options: { maxUses?: number } = {},
+    options: { maxUses?: number | undefined } = {},
   ): string {
     this.markAction();
     return createInvite(
@@ -1555,9 +1558,9 @@ class MemberActor {
   editEvent(
     event: ScheduledEvent,
     changes: {
-      name?: string;
-      description?: string;
-      start?: Date;
+      name?: string | undefined;
+      description?: string | undefined;
+      start?: Date | undefined;
     },
   ): void {
     this.markAction();
@@ -1712,7 +1715,7 @@ export interface DiscordOptions {
    * sending a message and listening for its buttons. 0 still waits for every open request and for
    * whatever reached the bot to be read.
    */
-  quietTimeMs?: number;
+  quietTimeMs?: number | undefined;
   /**
    * The privileged intents your app has turned on in the Developer Portal. Default: all three.
    *
@@ -1722,11 +1725,13 @@ export interface DiscordOptions {
    * connects asking for an intent left out here is refused, as Discord refuses it.
    * @example await createDiscord({ privilegedIntents: [GatewayIntentBits.GuildMembers] });
    */
-  privilegedIntents?: (
-    | GatewayIntentBits.GuildMembers
-    | GatewayIntentBits.GuildPresences
-    | GatewayIntentBits.MessageContent
-  )[];
+  privilegedIntents?:
+    | (
+        | GatewayIntentBits.GuildMembers
+        | GatewayIntentBits.GuildPresences
+        | GatewayIntentBits.MessageContent
+      )[]
+    | undefined;
 }
 
 const PRIVILEGED = [
