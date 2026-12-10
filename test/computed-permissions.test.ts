@@ -168,3 +168,32 @@ it("applies a forum's overwrites to the posts in it", async () => {
   expect(inPost.has(Permission.ViewChannel)).toBe(true);
   expect(inPost.has(Permission.ReadMessageHistory)).toBe(false);
 });
+
+it("lets one role's overwrite allow what another role's overwrite denies", async () => {
+  // Arrange
+  const guild = mock.createGuild("g");
+  const general = mock.createTextChannel(guild, "general");
+  const alice = mock.createUser("alice");
+  mock.addMember(guild, alice);
+  const muted = mock.createRole(guild, "muted", 0n, [alice]);
+  const helpers = mock.createRole(guild, "helpers", 0n, [alice]);
+  mock.setOverwrite(
+    general,
+    { id: muted.id, type: 0 },
+    { deny: Permission.AddReactions },
+  );
+  mock.setOverwrite(
+    general,
+    { id: helpers.id, type: 0 },
+    { allow: Permission.AddReactions },
+  );
+  await login();
+
+  // Act
+  const inChannel = await permissionsOf(
+    Routes.channelPermissionsMember(general.id, alice.id),
+  );
+
+  // Assert
+  expect(inChannel.has(Permission.AddReactions)).toBe(true);
+});
