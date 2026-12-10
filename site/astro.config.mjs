@@ -32,15 +32,18 @@ export default defineConfig({
           promote: [
             "index",
             "quickstart",
-            "concepts/the-world",
+            "agents",
+            "concepts/the-server",
             "concepts/members",
             "concepts/waiting",
-            "concepts/gaps",
+            "concepts/unmodelled-requests",
             "recipes/**",
             "testing-guide",
           ],
           demote: ["api/**"],
           exclude: ["api/**"],
+          details:
+            "Writing tests for a bot? Install the package and follow the skill it ships at node_modules/discordjs-test-kit/skills/discordjs-test-kit/SKILL.md: the same text as the Testing guide page in these docs.",
           // Collapsing whitespace runs the testing guide's heading into its first paragraph.
           minify: { whitespace: false },
         }),
@@ -57,6 +60,7 @@ export default defineConfig({
       ],
       sidebar: [
         { label: "Quickstart", slug: "quickstart" },
+        { label: "Get started with your agent", slug: "agents" },
         {
           label: "Concepts",
           items: [{ autogenerate: { directory: "concepts" } }],
