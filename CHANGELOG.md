@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.7.0
+
+Coverage grew: the kit's tests now reach 197 of the 213 REST routes a bot can call (165 in 0.6.x) and 66 of the 79 gateway events (64). The types are stricter: a test needs no cast for what the kit hands back, and they compile under a bot's strictest tsconfig.
+
+### May fail to compile
+
+- Messages are typed by the server they were sent in, as channels and members already were. A member can no longer click, select, react to or run a message command on another server's message. A helper that types a channel as a bare `TextChannel` gets messages from "any server" back from `discord.messages(channel)` or `waitForMessage`, and a member can't use those: type the channel by its server, `TextChannel<"SIN">`.
+- Installing with TypeScript older than 5.4 warns: the types need 5.4 (`NoInfer`), and on 5.3 with `skipLibCheck` the checks that keep one server's roles and channels out of another's silently stopped working.
+
+### May fail tests that passed
+
+These bots work in the kit but not on Discord, so their tests now fail, as checked against a real Discord server:
+
+- Setting the bot's nickname through its own id, not `@me`, needs Manage Nicknames. Change Nickname alone is refused with 50013.
+- A sticker upload answers 201. Sticker uploads and edits, application emoji uploads and edits, and guild emoji edits carry no `user`. A scheduled event edit, and its events, carry no `creator`.
+
+### Added
+
+- A bot can look up computed permissions for a member or a role, in a server or a channel. It can also list voice regions and Discord's default sounds, set a voice channel's status, read a server's onboarding, use the SKU, entitlement, subscription and linked-role metadata routes, change its nickname by its own id, and fetch its OAuth2 application.
+- Community settings (welcome screen, vanity invite, integrations, member verification, raid actions) and the widget image answer what Discord answers a server without them. Adding a member with an OAuth2 token is refused with 50025.
+- The bot receives the `VOICE_CHANNEL_START_TIME_UPDATE` and `VOICE_CHANNEL_STATUS_UPDATE` gateway events when a voice channel's first member joins and its last one leaves.
+- `discord.start(client, { commands })` takes commands in every form `client.application.commands.set` does: a `SlashCommandBuilder`, discord.js's command data, or the JSON body.
+- Every optional setting takes `undefined`, so a bot compiled with `exactOptionalPropertyTypes` can forward one.
+
+### Fixed
+
+- `discord.waitForThread`, `waitForThreadFrom` and `botVoiceChannel` return a handle typed by its server, so a member can post in the thread or join the channel without a cast.
+- A click or select on a DM answers with a message typed as a DM.
+
 ## 0.6.1
 
 ### Fixed
