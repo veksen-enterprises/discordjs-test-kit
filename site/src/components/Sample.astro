@@ -19,18 +19,26 @@ if (!source) throw new Error(`no sample test/docs/${Astro.props.name}.test.ts`);
 // Twoslash typechecks each sample as test/<name>.test.ts beside a hidden src/bot.ts, so the
 // reader's "../src/bot.js" import resolves to the fixture bot. The build runs from site/.
 const fixtureBot = resolve(process.cwd(), "../test/fixtures/bot.js");
+// llms.txt renders each page again as text, where hover types are noise and cost ~15s a file.
+const forText = Astro.url.pathname.endsWith(".txt");
 const code = source
   .replace('"../../src/index.js"', '"discordjs-test-kit"')
   .replace('"../fixtures/bot.js"', '"../src/bot.js"');
 ---
 
-<Code
-  code={`// @filename: src/bot.ts
+{
+  forText ? (
+    <Code code={code} lang="ts" title={`${Astro.props.name}.test.ts`} />
+  ) : (
+    <Code
+      code={`// @filename: src/bot.ts
 export * from "${fixtureBot}";
 // @filename: test/${Astro.props.name}.test.ts
 // ---cut---
 ${code}`}
-  lang="ts"
-  meta="twoslash"
-  title={`${Astro.props.name}.test.ts`}
-/>
+      lang="ts"
+      meta="twoslash"
+      title={`${Astro.props.name}.test.ts`}
+    />
+  )
+}
