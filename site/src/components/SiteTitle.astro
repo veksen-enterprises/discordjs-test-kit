@@ -1,0 +1,38 @@
+---
+// The wordmark is Archivo at its widest and boldest, drawn as paths (src/assets/wordmark.svg) so
+// the site only loads Archivo's weight axis: the width axis triples the font file for one line.
+import mark from "../assets/mark.svg";
+import Wordmark from "../assets/wordmark.svg";
+
+const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<a href={siteTitleHref} class="site-title sl-flex">
+  <img alt="" src={mark.src} width={mark.width} height={mark.height} />
+  <Wordmark aria-hidden="true" class="wordmark" />
+  <span class="sr-only" translate="no">{siteTitle}</span>
+</a>
+
+<style>
+  /* Sizes and colours from Starlight's SiteTitle.astro. Its nowrap and overflow clipping are gone:
+     on a narrow header the wordmark scales down instead of being cut off. */
+  .site-title {
+    align-items: center;
+    gap: var(--sl-nav-gap);
+    font-size: var(--sl-text-h4);
+    color: var(--sl-color-text-accent);
+    text-decoration: none;
+    min-width: 0;
+  }
+  img {
+    height: calc(var(--sl-nav-height) - 2 * var(--sl-nav-pad-y));
+    width: auto;
+  }
+  /* The viewBox spans Archivo's ascent to descent, 1.088em, so the paths sit where the text did. */
+  .wordmark {
+    height: 1.088em;
+    width: auto;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+</style>

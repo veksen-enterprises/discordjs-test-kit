@@ -37,12 +37,6 @@
   --sl-color-black: #ffffff;
 }
 
-/* The wordmark is Archivo at its widest. */
-.site-title {
-  font-stretch: 125%;
-  font-weight: 800;
-}
-
 /* SiteTitle colours the wordmark with text-accent; in light mode that is the
    ochre, so set it in ink. */
 :root[data-theme="light"] .site-title {
