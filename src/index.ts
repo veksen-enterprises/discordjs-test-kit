@@ -142,7 +142,16 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
   /**
    * Runs `/command` in `channel`, typed as a user would: `"report"`, or `"admin-config set"` for a
    * subcommand. Resolves with the reply once it's visible, after any defer.
-   * @example const reportMenu = await bob.runCommand(challengesChannel, "report");
+   * @example
+   * ```ts
+   * const reply = await mod.runCommand(modChannel, "timeout", { member: alice, minutes: 10 });
+   * expect(reply.content).toBe("Timed out Alice for 10 minutes.");
+   *
+   * // A subcommand is typed with a space, as in the Discord app:
+   * await owner.runCommand(adminChannel, "config set", { channel: logChannel });
+   * // A command that opens a form takes what the member types last, by field label:
+   * await alice.runCommand(generalChannel, "feedback", {}, { Topic: "Docs" });
+   * ```
    */
   runCommand(
     channel: TextChannel<G> | Thread<G>,
@@ -153,7 +162,12 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
   /**
    * Types `typed` into `option` of `/command`, with `filled` already entered, and resolves with the
    * choices the bot suggests (its autocomplete answer). Run the command with a choice's value after.
-   * @example const choices = await alice.typeInOption(general, "docs", "query", "Promise.al");
+   * @example
+   * ```ts
+   * const choices = await alice.typeInOption(generalChannel, "docs", "query", "Promise.al");
+   * expect(choices.map((choice) => choice.name)).toContain("Promise.all");
+   * await alice.runCommand(generalChannel, "docs", { query: choices[0]!.value });
+   * ```
    */
   typeInOption(
     channel: TextChannel<G> | Thread<G>,
@@ -165,7 +179,11 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
   /**
    * Right-clicks `member` while in `channel` and picks `command` from the Apps menu: a user
    * command (registered with type User). Resolves with the reply once it's visible.
-   * @example const card = await alice.runUserCommand(general, "View Profile", bob);
+   * @example
+   * ```ts
+   * const card = await alice.runUserCommand(generalChannel, "View Profile", bob);
+   * expect(card.embeds[0]?.title).toBe("Bob");
+   * ```
    */
   runUserCommand(
     channel: TextChannel<G> | Thread<G>,
@@ -176,7 +194,12 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
   /**
    * Right-clicks `message` while in `channel` and picks `command` from the Apps menu: a message
    * command (registered with type Message). Resolves with the reply once it's visible.
-   * @example const saved = await alice.runMessageCommand(general, "Bookmark", announcement);
+   * @example
+   * ```ts
+   * const spam = bob.post(generalChannel, { content: "free nitro, click here" });
+   * const reply = await alice.runMessageCommand(generalChannel, "Report message", spam, { Reason: "Scam link" });
+   * expect(reply.content).toBe("Thanks, the moderators will look at it.");
+   * ```
    */
   runMessageCommand(
     channel: TextChannel<G> | Thread<G>,
@@ -187,7 +210,16 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
   /**
    * Presses the button labelled `label` on `message` (or showing that emoji, when it has no label).
    * Resolves with the message visible afterwards: the same one when the bot updates it in place.
-   * @example await alice.click(panel, "Join Ladder");
+   * @example
+   * ```ts
+   * const panel = await owner.runCommand(rolesChannel, "roles");
+   * const reply = await alice.click(panel, "Announcements");
+   * expect(reply.content).toBe("Added Announcements.");
+   *
+   * // The bot edited the message in place: the object you hold shows it.
+   * await alice.click(leaderboard, "Next");
+   * expect(leaderboard.embeds[0]?.footer?.text).toBe("Page 2 of 3");
+   * ```
    */
   click(
     message: Message,
@@ -198,7 +230,16 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * Picks the option labelled `label` from the select menu on `message`, or several labels for a
    * multi-select (between its min_values and max_values). Resolves with the message
    * visible afterwards: the same one when the bot updates it in place.
-   * @example await bob.select(reportMenu, "5-2");
+   * @example
+   * ```ts
+   * const reportMenu = await bob.runCommand(matchesChannel, "report");
+   * await bob.select(reportMenu, "I won");
+   * await bob.select(reportMenu, "5-2");
+   * expect(reportMenu.embeds.at(-1)?.title).toBe("Match Reported!");
+   *
+   * // A multi-select takes several labels:
+   * await alice.select(gamesMenu, ["Diablo II", "Path of Exile"]);
+   * ```
    */
   select(
     message: Message,
@@ -218,7 +259,11 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
   ): Promise<Message>;
   /**
    * Posts in `channel`. Files are served by the mock, so the bot can download them.
-   * @example alice.post(isoChannel, { content: "ISO Shako" });
+   * @example
+   * ```ts
+   * alice.post(generalChannel, { content: "!ping" });
+   * await discord.waitForMessage(generalChannel, "pong");
+   * ```
    */
   post(channel: TextChannel<G> | Thread<G>, message: UserMessage): Message;
   /**
@@ -227,12 +272,31 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * @example alice.dm({ content: "!help" }); await discord.waitForDM(alice, /commands/);
    */
   dm(message: UserMessage): Message;
-  /** Opens a post in `forum`: a thread whose first message is `post`, with the forum's tags named in `tags`. */
+  /**
+   * Opens a post in `forum`: a thread whose first message is `post`, with the forum's tags named in `tags`.
+   * @example
+   * ```ts
+   * const { thread } = alice.postInForum(helpForum, {
+   *   title: "Bot won't start",
+   *   content: "It crashes on login",
+   *   tags: ["Question"],
+   * });
+   * await discord.waitForMessage(thread, "Did you set DISCORD_TOKEN?");
+   * ```
+   */
   postInForum(
     forum: Forum<G>,
     post: UserMessage & { title: string; tags?: string[] },
   ): { thread: Thread<G>; message: Message };
-  /** Reacts to `message` with a unicode emoji. */
+  /**
+   * Reacts to `message` with a unicode emoji. The bot hears `messageReactionAdd` with
+   * GuildMessageReactions.
+   * @example
+   * ```ts
+   * alice.react(rulesMessage, "✅");
+   * await discord.waitForDM(alice, "You're verified");
+   * ```
+   */
   react(message: Message, emoji: string): void;
   /** Takes back their reaction to `message`; the bot hears `messageReactionRemove`. */
   unreact(message: Message, emoji: string): void;
@@ -270,7 +334,15 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * @example alice.setPresence({ status: "online", activity: { name: "Diablo II", type: ActivityType.Playing } });
    */
   setPresence(presence: PresenceInput): void;
-  /** Sets their server nickname; null goes back to their name. */
+  /**
+   * Sets their server nickname; null goes back to their name. The bot hears `guildMemberUpdate`.
+   * @example
+   * ```ts
+   * alice.setNickname("Al");
+   * const card = await bob.runUserCommand(generalChannel, "View Profile", alice);
+   * expect(card.embeds[0]?.title).toBe("Al");
+   * ```
+   */
   setNickname(nick: string | null): void;
   /**
    * Changes their display name, shown in every server where they have no nickname; null goes back
@@ -279,11 +351,34 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * @example alice.setDisplayName("Alicia"); // a bot that stores display names should update
    */
   setDisplayName(name: string | null): void;
-  /** Leaves the guild. */
+  /**
+   * Leaves the guild. The bot hears `guildMemberRemove` with GuildMembers.
+   * @example
+   * ```ts
+   * alice.leaveGuild();
+   * await discord.waitForMessage(logChannel, "Alice left");
+   * ```
+   */
   leaveGuild(): void;
-  /** Edits their own `message`'s text, announced to the bot as MESSAGE_UPDATE. */
+  /**
+   * Edits their own `message`'s text, announced to the bot as MESSAGE_UPDATE.
+   * @example
+   * ```ts
+   * const message = alice.post(generalChannel, { content: "hello" });
+   * alice.editMessage(message, "hello world");
+   * await discord.waitForMessage(logChannel, "edited");
+   * ```
+   */
   editMessage(message: Message, content: string): void;
-  /** Deletes their own `message`, announced to the bot as MESSAGE_DELETE. */
+  /**
+   * Deletes their own `message`, announced to the bot as MESSAGE_DELETE.
+   * @example
+   * ```ts
+   * const message = alice.post(generalChannel, { content: "oops" });
+   * alice.deleteMessage(message);
+   * await discord.waitForMessage(logChannel, "deleted");
+   * ```
+   */
   deleteMessage(message: Message): void;
   /**
    * Kicks `member` from the Discord app: needs Kick Members and a higher role. The bot sees them
@@ -291,7 +386,14 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * @example mod.kick(alice, "spam"); // a bot that logs kicks should name mod
    */
   kick(member: Member<G>, reason?: string): void;
-  /** Bans `member` from the Discord app: needs Ban Members and a higher role. Like `kick`. */
+  /**
+   * Bans `member` from the Discord app: needs Ban Members and a higher role. Like `kick`.
+   * @example
+   * ```ts
+   * mod.ban(alice, "raiding");
+   * await discord.waitForMessage(modLogChannel, /Alice was banned by Mod/);
+   * ```
+   */
   ban(member: Member<G>, reason?: string): void;
   /**
    * Renames the guild, which needs Manage Server (the owner has it). The bot hears `guildUpdate`.
@@ -310,7 +412,15 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * @example alice.joinVoice(lobby); // a bot that logs voice activity should post
    */
   joinVoice(channel: VoiceChannel<G> | StageChannel<G>): void;
-  /** Leaves voice. */
+  /**
+   * Leaves voice. The bot hears `voiceStateUpdate` with GuildVoiceStates.
+   * @example
+   * ```ts
+   * alice.joinVoice(lobby);
+   * alice.leaveVoice();
+   * await discord.waitForMessage(logChannel, "Alice left Lobby");
+   * ```
+   */
   leaveVoice(): void;
   /**
    * Creates an invite to `channel` and returns its code; the bot hears `inviteCreate` when it has
@@ -397,7 +507,10 @@ class Discord {
     return this.mock.token;
   }
 
-  /** Spread into your bot's `new Client()` options so it connects to this mock. */
+  /**
+   * Spread into your bot's `new Client()` options so it connects to this mock.
+   * @example const client = new Client({ intents: [GatewayIntentBits.Guilds], ...discord.clientOptions });
+   */
   get clientOptions(): { rest: { api: string } } {
     return this.mock.clientOptions;
   }
@@ -407,6 +520,14 @@ class Discord {
     return handle(this.mock.createGuild(name).id, name);
   }
 
+  /**
+   * A category, to group text channels under.
+   * @example
+   * ```ts
+   * const ladderCategory = discord.category(server, "Ladder");
+   * const challengesChannel = discord.textChannel(server, "challenges", ladderCategory);
+   * ```
+   */
   category<G extends string>(guild: Guild<G>, name: string): Category<G> {
     return handle(this.mock.createCategory(this.g(guild), name).id, name);
   }
@@ -440,6 +561,10 @@ class Discord {
     );
   }
 
+  /**
+   * A voice channel, which members join with `joinVoice`.
+   * @example const lobby = discord.voiceChannel(server, "Lobby");
+   */
   voiceChannel<G extends string>(
     guild: Guild<G>,
     name: string,
@@ -459,6 +584,12 @@ class Discord {
    * A role in `guild` with no permissions, for members to pick in a role select or to give with
    * `member(…, { roles })`. Roles stack in the order you make them, each above the last, so make one
    * the bot must hand out before `start`: the bot's own role then sits above it.
+   * @example
+   * ```ts
+   * const announcements = discord.role(server, "Announcements");
+   * const dave = discord.member(server, "Dave", { roles: [discord.role(server, "moderator")] });
+   * await discord.start(client, { commands, permissions: Permission.ManageRoles });
+   * ```
    */
   role<G extends string>(guild: Guild<G>, name: string): Role<G> {
     return handle(this.mock.createRole(this.g(guild), name, 0n).id, name);
@@ -528,7 +659,15 @@ class Discord {
     return this.actorFor(guild, user);
   }
 
-  /** The member who owns `guild`. They have every permission, so they can run admin commands. */
+  /**
+   * The member who owns `guild`. They have every permission, so they can run admin commands.
+   * @example
+   * ```ts
+   * const owner = discord.owner(server);
+   * const reply = await owner.runCommand(adminChannel, "config set", { channel: logChannel });
+   * expect(reply.content).toBe("Logs go to #logs now.");
+   * ```
+   */
   owner<G extends string>(guild: Guild<G>): Member<G> {
     return this.actorFor(
       guild,
@@ -595,6 +734,12 @@ class Discord {
    * Discord drops the bot's connection for long enough that its session expires. Nothing that
    * happens until `reconnect` reaches the bot as an event: Discord doesn't replay a lost session.
    * REST keeps working. A short drop that resumes is invisible to a bot, so it has no method.
+   * @example
+   * ```ts
+   * discord.disconnect();
+   * alice.post(generalChannel, { content: "!ping" }); // the bot never hears this one
+   * await discord.reconnect();
+   * ```
    */
   disconnect(): void {
     if (!this.client)
@@ -607,6 +752,15 @@ class Discord {
    * Resolves once discord.js reports the shard ready. That takes up to 6.5s after the bot's last
    * identify: @discordjs/ws waits 5s between identifies, plus up to 1.5s (SimpleIdentifyThrottler),
    * so a test that reconnects needs a longer timeout.
+   * @example
+   * ```ts
+   * it("answers again after an outage", { timeout: 10_000 }, async () => {
+   *   discord.disconnect();
+   *   await discord.reconnect();
+   *   alice.post(generalChannel, { content: "!ping" });
+   *   await discord.waitForMessage(generalChannel, "pong");
+   * });
+   * ```
    */
   async reconnect(): Promise<void> {
     if (!this.client)
@@ -912,12 +1066,29 @@ class Discord {
     return handle(channel.id, channel.name ?? "");
   }
 
-  /** Every message in `channel`, oldest first. To wait for one, use `waitForMessage`. */
+  /**
+   * Every message in `channel`, oldest first. To wait for one, use `waitForMessage`.
+   * @example
+   * ```ts
+   * alice.post(generalChannel, { content: "!ping" });
+   * await discord.waitForMessage(generalChannel, "pong");
+   * await discord.waitForIdle();
+   * expect(discord.messages(generalChannel).map((m) => m.content)).toEqual(["!ping", "pong"]);
+   * ```
+   */
   messages(channel: TextChannel | Thread): Message[] {
     return this.mock.messagesIn(channel.id);
   }
 
-  /** The bot's DMs with `member`, oldest first. To wait for one, use `waitForDM`. */
+  /**
+   * The bot's DMs with `member`, oldest first. To wait for one, use `waitForDM`.
+   * @example
+   * ```ts
+   * alice.dm({ content: "!help" });
+   * await discord.waitForDM(alice, /commands/);
+   * expect(discord.dms(alice)).toHaveLength(2); // Alice's !help and the bot's answer
+   * ```
+   */
   dms(member: Member): Message[] {
     return this.mock.messagesIn(this.mock.state.dmChannel(member.id).id);
   }
