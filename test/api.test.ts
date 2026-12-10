@@ -588,6 +588,15 @@ it("runs a user command on a member and a message command on a message, from the
   expect(quote.content).toBe("> gg");
 });
 
+it("refuses a user command to a member who can't send messages in that channel", async () => {
+  const { discord, generalChannel, alice, bob } = await startBot();
+  discord.deny(generalChannel, alice, Permission.SendMessages);
+
+  await expect(
+    alice.runUserCommand(generalChannel, "View Nickname", bob),
+  ).rejects.toThrow("Permission Denied");
+});
+
 it("names the registered commands of that kind when the command isn't one", async () => {
   const { generalChannel, alice, bob } = await startBot();
 
