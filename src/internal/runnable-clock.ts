@@ -60,7 +60,9 @@ class RunnableClock {
   setTimeout(fn: () => void, ms: number): Pending {
     const entry = { due: this.now() + ms, fn };
     this.pending.add(entry);
-    this.ensureTicking();
+    // A wait shorter than a tick would otherwise run up to TICK_MS late: wake when it's due.
+    if (ms < TICK_MS) this.rearm();
+    else this.ensureTicking();
     return entry;
   }
 
@@ -99,6 +101,19 @@ class RunnableClock {
     this.timer.unref?.();
   }
 
+  /** Replaces the scheduled tick with one at the earliest due wait, if that's sooner. */
+  private rearm() {
+    realClearTimeout(this.timer);
+    this.timer = realSetTimeout(() => this.tick(), this.nextWakeMs(this.now()));
+  }
+
+  /** Until the earliest pending wait is due, at most a tick, so `now()` keeps sampling. */
+  private nextWakeMs(now: number): number {
+    let wake = TICK_MS;
+    for (const entry of this.pending) wake = Math.min(wake, entry.due - now);
+    return Math.max(0, wake);
+  }
+
   private tick() {
     this.timer = undefined;
     const now = this.now();
@@ -108,7 +123,7 @@ class RunnableClock {
         entry.fn();
       }
     if (this.pending.size || this.holders) {
-      this.timer = realSetTimeout(() => this.tick(), TICK_MS);
+      this.timer = realSetTimeout(() => this.tick(), this.nextWakeMs(now));
       // A pending wait keeps the process alive, as the real timer it replaces did.
       if (!this.pending.size) this.timer.unref?.();
     }
