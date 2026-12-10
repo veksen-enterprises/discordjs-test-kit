@@ -12,6 +12,8 @@ npm run build     # static site in site/dist
 - Code samples are tests in `../test/docs/`, rendered by `src/components/Sample.astro`.
 - The testing guide page renders `../skills/discordjs-test-kit/SKILL.md`.
 - The API reference is generated from `../src/index.ts` on every build (not committed).
+- The header's wordmark is `src/assets/wordmark.svg`, drawn by `scripts/wordmark.py` (its header
+  has the commands), so the site loads only Archivo's weight axis, not the width axis.
 - `SITE_URL` sets the absolute URLs in `llms.txt` and the sitemap. It defaults to localhost.
 
 ## Deploying to Cloudflare Pages
