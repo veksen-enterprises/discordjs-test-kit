@@ -1,7 +1,8 @@
 // Type probes for the public API: each line marked @ts-expect-error is a misuse, and `npm run
 // typecheck` fails if it compiles. Never run, only typechecked.
 import { GatewayIntentBits } from "discord.js";
-import { createDiscord, Permission } from "../src/index.js";
+import { expectTypeOf } from "vitest";
+import { createDiscord, Permission, type Message } from "../src/index.js";
 
 const discord = await createDiscord();
 const server = discord.guild("SIN");
@@ -99,3 +100,38 @@ void alice.post(ticket, { content: "hi" });
 // A role from another server
 // @ts-expect-error
 discord.member(server, "dave", { roles: [discord.role(otherServer, "mod")] });
+
+// A thread the bot started from a member's message is in that member's server
+const fromMessage = await discord.waitForThreadFrom(
+  alice.post(challengesChannel, { content: "help" }),
+);
+alice.post(fromMessage, { content: "thanks" });
+// @ts-expect-error
+carol.post(fromMessage, { content: "hi" });
+
+// Another server's message
+const carolsMessage = carol.post(otherChannel, { content: "x" });
+// @ts-expect-error
+void alice.click(carolsMessage, "Accept");
+// @ts-expect-error
+alice.react(carolsMessage, "✅");
+// @ts-expect-error
+void alice.runMessageCommand(challengesChannel, "Report", carolsMessage);
+// A message the bot sent in another server
+const otherReply = await discord.waitForMessage(otherChannel, "x");
+// @ts-expect-error
+void alice.select(otherReply, "5-2");
+// @ts-expect-error
+alice.react(discord.messages(otherChannel)[0]!, "✅");
+// A member's own DM, and the bot's answer to a click on it, belong to no server
+const dmAnswer = await alice.click(
+  await discord.waitForDM(alice, "x"),
+  "Accept",
+);
+expectTypeOf(dmAnswer).toEqualTypeOf<Message<never>>();
+const dm = alice.dm({ content: "x" });
+expectTypeOf(dm).not.toBeNever();
+alice.react(dm, "✅");
+// A message held by its plain type still reads
+const held: Message = await alice.runCommand(challengesChannel, "join");
+void held.content;
