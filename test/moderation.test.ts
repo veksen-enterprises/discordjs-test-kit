@@ -114,6 +114,20 @@ it("kicks a member below the bot, and refuses one ranked above it", async () => 
   expect((await refusal(guild.members.kick(admin.id))).code).toBe(50013);
 });
 
+it("refuses to kick a member who shares the bot's highest role", async () => {
+  // Arrange
+  const { guild, record, alice } = await start(Permission.KickMembers);
+  // Made after the bot's invite role, so it is the highest role of both.
+  mock.createRole(record, "staff", 0n, [mock.state.bot, alice]);
+
+  // Act
+  const kicked = guild.members.kick(alice.id);
+
+  // Assert
+  expect((await refusal(kicked)).code).toBe(50013);
+  expect(record.members.has(alice.id)).toBe(true);
+});
+
 it("bans and unbans, firing the ban events and removing the member", async () => {
   const { guild, record, alice } = await start(Permission.BanMembers);
   const banned = once(client, Events.GuildBanAdd);
