@@ -350,6 +350,27 @@ it("refuses an overwrite allowing a permission the bot doesn't hold", async () =
   expect((await refusal(edited)).code).toBe(50013);
 });
 
+it("refuses to edit an overwrite to deny a permission the bot doesn't hold", async () => {
+  // Arrange
+  const { guild, record, alice } = await start(
+    Permission.ManageChannels | Permission.ManageRoles,
+  );
+  const channel = await guild.channels.fetch(
+    mock.createTextChannel(record, "mods").id,
+  );
+  if (channel?.type !== ChannelType.GuildText) throw new Error("text");
+
+  // Act
+  const edited = channel.permissionOverwrites.edit(
+    alice.id,
+    { BanMembers: false },
+    { type: OverwriteType.Member },
+  );
+
+  // Assert
+  expect((await refusal(edited)).code).toBe(50013);
+});
+
 it("lets an overwrite grant what the bot doesn't hold once the bot has Manage Roles in that channel", async () => {
   // Arrange
   const { guild, record, alice } = await start(
