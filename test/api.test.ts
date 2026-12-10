@@ -954,3 +954,35 @@ it("gives the bot its invite permissions in a server built after start", async (
       .members.me!.permissions.has(Permission.ManageGuild),
   ).toBe(true);
 });
+
+it("tells the bot what it may do in the command's channel, after that channel's overwrites", async () => {
+  // Arrange
+  const discord = await createDiscord();
+  const server = discord.guild("SIN");
+  const quiet = discord.textChannel(server, "quiet");
+  const alice = discord.member(server, "alice");
+  discord.deny(quiet, "bot", Permission.SendMessages);
+  const client = new Client({
+    intents: [GatewayIntentBits.Guilds],
+    ...discord.clientOptions,
+  });
+  client.on(Events.InteractionCreate, async (interaction) => {
+    if (!interaction.isChatInputCommand()) return;
+    const canPost = interaction.appPermissions.has(Permission.SendMessages);
+    await interaction.reply(`Can post here: ${canPost}.`);
+  });
+  await discord.start(client, {
+    commands: [
+      new SlashCommandBuilder()
+        .setName("status")
+        .setDescription("Where can the bot post")
+        .toJSON(),
+    ],
+  });
+
+  // Act
+  const reply = await alice.runCommand(quiet, "status");
+
+  // Assert
+  expect(reply.content).toBe("Can post here: false.");
+});
