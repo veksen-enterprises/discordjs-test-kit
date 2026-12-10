@@ -132,8 +132,14 @@ it("tells the bot when a voice channel's session starts and ends", async () => {
   mock.joinVoice(guild, alice, lobby);
   await move;
   move = nextMove();
+  const ended = new Promise<void>((resolve) =>
+    client.on(Events.Raw, (packet: { t?: string }) => {
+      if (packet.t === "VOICE_CHANNEL_STATUS_UPDATE") resolve();
+    }),
+  );
   mock.joinVoice(guild, alice, null);
   await move;
+  await ended;
 
   // Assert
   expect(sessions).toEqual([
