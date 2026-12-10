@@ -4,6 +4,7 @@ import {
   Client,
   Events,
   GatewayIntentBits,
+  PermissionFlagsBits,
   SlashCommandBuilder,
 } from "discord.js";
 import { afterEach, beforeEach, expect, it } from "vitest";
@@ -117,4 +118,16 @@ it("records a Gap when the bot edits overrides, which needs a Bearer token", asy
   ).rejects.toThrow();
 
   expect(() => mock.assertNoUnhandledRequests()).toThrow(/Bearer token/);
+});
+
+it("lets the owner and an administrator run a command for administrators only", async () => {
+  const { guild, general, alice } = await start();
+  const owner = mock.state.requireUser(guild.ownerId);
+  mock.createRole(guild, "admins", PermissionFlagsBits.Administrator, [alice]);
+
+  const byOwner = await mock.as(owner).slashCommand(general, "ban", {}).reply();
+  const byAdmin = await mock.as(alice).slashCommand(general, "ban", {}).reply();
+
+  expect(byOwner.content).toBe("done");
+  expect(byAdmin.content).toBe("done");
 });
