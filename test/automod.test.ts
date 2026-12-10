@@ -7,6 +7,8 @@ import {
   Events,
   GatewayIntentBits,
   MessageType,
+  Routes,
+  type APIAutoModerationRule,
 } from "discord.js";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createDiscordMock, type DiscordMock } from "../src/internal/mock.js";
@@ -247,4 +249,40 @@ it("deletes a rule and tells the bot", async () => {
 
   // Assert
   expect((await deleted)[0].id).toBe(rule.id);
+});
+
+it("fills a keyword rule's metadata lists, and echoes a null custom message only on create", async () => {
+  // Arrange
+  const rules = await loginForRules();
+  const guildId = rules.guild.id;
+
+  // Act
+  const created = (await client.rest.post(
+    Routes.guildAutoModerationRules(guildId),
+    {
+      body: {
+        name: "No rats",
+        event_type: AutoModerationRuleEventType.MessageSend,
+        trigger_type: AutoModerationRuleTriggerType.Keyword,
+        trigger_metadata: { keyword_filter: ["rat"] },
+        actions: [
+          { type: AutoModerationActionType.BlockMessage, metadata: {} },
+        ],
+      },
+    },
+  )) as APIAutoModerationRule;
+
+  // Assert
+  const fetched = (await client.rest.get(
+    Routes.guildAutoModerationRule(guildId, created.id),
+  )) as APIAutoModerationRule;
+  expect({
+    metadata: fetched.trigger_metadata,
+    createdAction: created.actions[0]!.metadata,
+    fetchedAction: fetched.actions[0]!.metadata,
+  }).toEqual({
+    metadata: { keyword_filter: ["rat"], regex_patterns: [], allow_list: [] },
+    createdAction: { custom_message: null },
+    fetchedAction: {},
+  });
 });

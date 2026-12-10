@@ -138,3 +138,14 @@ it("deletes a template, after which its code is unknown", async () => {
     code: 10057,
   });
 });
+
+it("leaves icon_hash out of a template of a guild without an icon", async () => {
+  // Arrange
+  const guild = await botIn(Permission.ManageGuild);
+
+  // Act
+  const template = await guild.createTemplate("Starter");
+
+  // Assert
+  expect("icon_hash" in template.serializedGuild).toBe(false);
+});

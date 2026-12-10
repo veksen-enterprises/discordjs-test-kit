@@ -45,7 +45,8 @@ function serialize(state: DiscordState, guild: GuildRecord) {
     name: g.name,
     description: g.description,
     region: null,
-    icon_hash: g.icon,
+    // Left out for a guild without an icon (contract run 48617148198).
+    ...(g.icon ? { icon_hash: g.icon } : {}),
     verification_level: g.verification_level,
     default_message_notifications: g.default_message_notifications,
     explicit_content_filter: g.explicit_content_filter,

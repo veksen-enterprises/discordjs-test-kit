@@ -1,5 +1,10 @@
 import { randomBytes } from "node:crypto";
-import { ChannelType, type APIChannel } from "discord-api-types/v10";
+import {
+  ChannelType,
+  GatewayDispatchEvents,
+  GatewayIntentBits,
+  type APIChannel,
+} from "discord-api-types/v10";
 import type { DiscordMock } from "./mock.js";
 import { computePermissions, guildPayload, Permission } from "./payloads.js";
 import { respond, type RestHandler } from "./rest.js";
@@ -9,6 +14,12 @@ import type { GuildRecord } from "./state.js";
 // resources/guild (Get Guild, Modify Guild), events/gateway-events#guild-update.
 
 const unknownGuild = () => respond.error(404, 10004, "Unknown Guild");
+
+/** Get Guild and GUILD_UPDATE carry the widget settings; GUILD_CREATE doesn't (contract baseline). */
+const widgetFields = (guild: GuildRecord) => ({
+  widget_enabled: guild.widget.enabled,
+  widget_channel_id: guild.widget.channel_id,
+});
 
 export function registerGuildRoutes(
   mock: DiscordMock,
@@ -63,6 +74,7 @@ export function registerGuildRoutes(
       if (!guild) return unknownGuild();
       return respond.json({
         ...guildPayload(guild),
+        ...widgetFields(guild),
         ...counts(guild, req.query.get("with_counts")),
       });
     }),
@@ -132,6 +144,17 @@ export function registerGuildRoutes(
       if (body.enabled !== undefined) guild!.widget.enabled = body.enabled;
       if (body.channel_id !== undefined)
         guild!.widget.channel_id = body.channel_id;
+      // The widget is part of the guild, so Discord fires GUILD_UPDATE, with guild_id and the
+      // widget fields (contract runs 48617148198 and 48618315147).
+      mock.gateway.dispatch(
+        GatewayDispatchEvents.GuildUpdate,
+        {
+          ...guildPayload(guild!),
+          ...widgetFields(guild!),
+          guild_id: guild!.id,
+        },
+        GatewayIntentBits.Guilds,
+      );
       return respond.json(guild!.widget);
     }),
   );

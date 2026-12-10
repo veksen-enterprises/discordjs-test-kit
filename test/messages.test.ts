@@ -76,6 +76,26 @@ it("pins and unpins with Pin Messages, lists pins newest first, and announces ea
   mock.assertNoUnhandledRequests();
 });
 
+it("tells the bot a message changed when it pins and unpins it", async () => {
+  // Arrange
+  const { general, channel, alice } = await start(Permission.PinMessages);
+  const rules = mock.as(alice).sendMessage(general, "rules");
+  const pinnedFlags = new Promise<boolean[]>((resolve) => {
+    const seen: boolean[] = [];
+    client.on(Events.MessageUpdate, (_, message) => {
+      seen.push(message.pinned!);
+      if (seen.length === 2) resolve(seen);
+    });
+  });
+
+  // Act
+  await channel.messages.pin(rules.id);
+  await channel.messages.unpin(rules.id);
+
+  // Assert
+  expect(await pinnedFlags).toEqual([true, false]);
+});
+
 it("pins and unpins through the deprecated routes @discordjs/core still calls", async () => {
   // Arrange
   const { general, channel, alice } = await start(Permission.PinMessages);

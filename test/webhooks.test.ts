@@ -5,6 +5,8 @@ import {
   GatewayIntentBits,
   WebhookClient,
   type TextChannel,
+  Routes,
+  type APIWebhook,
 } from "discord.js";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createDiscordMock, type DiscordMock } from "../src/internal/mock.js";
@@ -207,4 +209,20 @@ it("refuses a message the webhook didn't send", async () => {
 
   // Assert
   await expect(refused).rejects.toMatchObject({ code: 10008 });
+});
+
+it("answers a new webhook with its url, and marks its messages with the bot's application", async () => {
+  // Arrange
+  const { channel } = await start(Permission.ManageWebhooks);
+  const webhook = await channel.createWebhook({ name: "Relay" });
+
+  // Act
+  const sent = await webhook.send({ content: "hi" });
+
+  // Assert
+  const raw = (await client.rest.get(Routes.webhook(webhook.id))) as APIWebhook;
+  expect([raw.url, sent.applicationId]).toEqual([
+    `https://discord.com/api/webhooks/${webhook.id}/${webhook.token}`,
+    client.application!.id,
+  ]);
 });

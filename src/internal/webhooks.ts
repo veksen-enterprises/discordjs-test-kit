@@ -55,7 +55,13 @@ export function registerWebhookRoutes(
       ...(withUser ? { user: state.requireUser(webhook.creatorId) } : {}),
       name: webhook.name,
       avatar: null,
-      ...(webhook.token ? { token: webhook.token } : {}),
+      // Discord answers an incoming webhook's url with its token (contract run 48617148198).
+      ...(webhook.token
+        ? {
+            token: webhook.token,
+            url: `https://discord.com/api/webhooks/${webhook.id}/${webhook.token}`,
+          }
+        : {}),
       application_id: webhook.creatorId === bot ? state.applicationId : null,
       ...(source && sourceGuild
         ? {
@@ -263,6 +269,8 @@ export function registerWebhookRoutes(
       components: body.components as never,
       webhookId: webhook.id,
     });
+    // A message from a webhook an app created carries the app's id (contract run 48617148198).
+    if (webhook.creatorId === bot) message.application_id = state.applicationId;
     message.author = {
       id: webhook.id,
       username,
