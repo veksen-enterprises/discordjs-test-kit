@@ -210,6 +210,20 @@ it("creates a role just above @everyone, edits and deletes it, and refuses to gr
   expect(record.members.get(alice.id)!.roles).not.toContain(role.id);
 });
 
+it("refuses to edit a role below the bot's to grant a permission the bot lacks", async () => {
+  // Arrange
+  const { guild, record } = await start(Permission.ManageRoles);
+  const role = await guild.roles.create({ name: "helpers" });
+  const before = record.roles.get(role.id)!.permissions;
+
+  // Act
+  const edited = role.setPermissions(Permission.BanMembers);
+
+  // Assert
+  expect((await refusal(edited)).code).toBe(50013);
+  expect(record.roles.get(role.id)!.permissions).toBe(before);
+});
+
 it("deletes a channel overwrite, and the bot hears the channel update", async () => {
   const { guild, record, alice } = await start(Permission.ManageRoles);
   const channel = await guild.channels.fetch(
