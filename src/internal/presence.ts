@@ -19,7 +19,7 @@ export type PresenceStatus = "online" | "idle" | "dnd" | "offline";
 
 export interface PresenceInput {
   status: PresenceStatus;
-  activity?: { name: string; type: ActivityType };
+  activity?: { name: string; type: ActivityType } | undefined;
 }
 
 /**
