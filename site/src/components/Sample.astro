@@ -2,6 +2,7 @@
 // Every code sample is a test in ../test/docs that `npm test` runs, so a sample can't go stale.
 // The test imports the kit from source and the fixture bot; a reader imports the package and
 // their own bot.
+import { resolve } from "node:path";
 import { Code } from "@astrojs/starlight/components";
 
 interface Props {
@@ -15,9 +16,21 @@ const samples = import.meta.glob<string>("../../../test/docs/*.test.ts", {
 });
 const source = samples[`../../../test/docs/${Astro.props.name}.test.ts`];
 if (!source) throw new Error(`no sample test/docs/${Astro.props.name}.test.ts`);
+// Twoslash typechecks each sample as test/<name>.test.ts beside a hidden src/bot.ts, so the
+// reader's "../src/bot.js" import resolves to the fixture bot. The build runs from site/.
+const fixtureBot = resolve(process.cwd(), "../test/fixtures/bot.js");
 const code = source
   .replace('"../../src/index.js"', '"discordjs-test-kit"')
   .replace('"../fixtures/bot.js"', '"../src/bot.js"');
 ---
 
-<Code code={code} lang="ts" title={`${Astro.props.name}.test.ts`} />
+<Code
+  code={`// @filename: src/bot.ts
+export * from "${fixtureBot}";
+// @filename: test/${Astro.props.name}.test.ts
+// ---cut---
+${code}`}
+  lang="ts"
+  meta="twoslash"
+  title={`${Astro.props.name}.test.ts`}
+/>
