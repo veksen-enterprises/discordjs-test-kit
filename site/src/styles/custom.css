@@ -67,3 +67,13 @@ pre,
   color: var(--sl-color-white);
   background-color: #ffc800;
 }
+
+/* Hover types in code samples: no underline, as in a code editor. The word under the cursor gets a
+   faint background so a reader sees there's something to hover. */
+.expressive-code .twoslash .twoslash-hover {
+  border-bottom-width: 0;
+  border-radius: 2px;
+}
+.expressive-code .twoslash .twoslash-hover:hover {
+  background: rgb(from var(--sl-color-gray-3) r g b / 0.2);
+}
