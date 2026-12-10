@@ -6,9 +6,8 @@ import {
   GatewayIntentBits,
   type APIMessage,
   type APIUser,
-  type RESTPostAPIApplicationCommandsJSONBody,
 } from "discord-api-types/v10";
-import type { Client } from "discord.js";
+import type { ApplicationCommandDataResolvable, Client } from "discord.js";
 import { onTestFinished } from "vitest";
 import { recordAudit } from "./internal/audit.js";
 import { hookCollectors, skip } from "./internal/clock.js";
@@ -699,7 +698,7 @@ class Discord {
   async start(
     client: Client,
     options: {
-      commands?: RESTPostAPIApplicationCommandsJSONBody[];
+      commands?: readonly ApplicationCommandDataResolvable[];
       permissions?: bigint;
       appOwner?: Member;
     } = {},

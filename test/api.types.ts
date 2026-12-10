@@ -1,6 +1,12 @@
 // Type probes for the public API: each line marked @ts-expect-error is a misuse, and `npm run
 // typecheck` fails if it compiles. Never run, only typechecked.
-import { GatewayIntentBits } from "discord.js";
+import {
+  ApplicationCommandOptionType,
+  Client,
+  GatewayIntentBits,
+  SlashCommandBuilder,
+  type ApplicationCommandData,
+} from "discord.js";
 import { expectTypeOf } from "vitest";
 import { createDiscord, Permission, type Message } from "../src/index.js";
 
@@ -135,3 +141,17 @@ alice.react(dm, "✅");
 // A message held by its plain type still reads
 const held: Message = await alice.runCommand(challengesChannel, "join");
 void held.content;
+
+// Commands as discord.js builds them, as a builder or as its own command data
+const client = new Client({ intents: [], ...discord.clientOptions });
+const ping = new SlashCommandBuilder().setName("ping").setDescription("p");
+const ban: ApplicationCommandData = {
+  name: "ban",
+  description: "b",
+  options: [
+    { name: "who", description: "w", type: ApplicationCommandOptionType.User },
+  ],
+};
+await discord.start(client, { commands: [ping, ping.toJSON(), ban] });
+// @ts-expect-error
+await discord.start(client, { commands: [{ name: "ping" }] });

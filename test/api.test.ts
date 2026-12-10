@@ -1,11 +1,14 @@
 import {
   ActionRowBuilder,
+  ApplicationCommandOptionType,
   AuditLogEvent,
   Client,
   Events,
   GatewayIntentBits,
   Partials,
   RoleSelectMenuBuilder,
+  SlashCommandBuilder,
+  type ApplicationCommandData,
 } from "discord.js";
 import { expect, it, vi } from "vitest";
 import {
@@ -121,6 +124,48 @@ it("waits for a bot that logs itself in with the test's token", async () => {
 
   // Assert
   expect((await alice.runCommand(general, "ping")).content).toBe("pong");
+});
+
+it("registers commands given as a discord.js builder or as discord.js's own command data", async () => {
+  // Arrange
+  const discord = await createDiscord();
+  const server = discord.guild("SIN");
+  const general = discord.textChannel(server, "general");
+  const alice = discord.member(server, "alice");
+  const client = new Client({
+    intents: [GatewayIntentBits.Guilds],
+    ...discord.clientOptions,
+  });
+  client.on(Events.InteractionCreate, async (interaction) => {
+    if (interaction.isChatInputCommand())
+      await interaction.reply(
+        `${interaction.commandName} ${interaction.options.getUser("who")?.username ?? ""}`,
+      );
+  });
+  const ping = new SlashCommandBuilder()
+    .setName("ping")
+    .setDescription("Pings");
+  const ban: ApplicationCommandData = {
+    name: "ban",
+    description: "Bans someone",
+    options: [
+      {
+        name: "who",
+        description: "Who to ban",
+        type: ApplicationCommandOptionType.User,
+        required: true,
+      },
+    ],
+  };
+
+  // Act
+  await discord.start(client, { commands: [ping, ban] });
+
+  // Assert
+  expect((await alice.runCommand(general, "ping")).content).toBe("ping ");
+  expect((await alice.runCommand(general, "ban", { who: alice })).content).toBe(
+    "ban alice",
+  );
 });
 
 it("runs a command the bot is still registering when the test acts", async () => {
