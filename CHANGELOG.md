@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.1
+
+### Faster
+
+- Each command, click and select waits up to 5ms less: the kit's waits end when they're due rather than on its next 5ms check. A test with three actions runs in 11ms instead of 21ms with `quietTimeMs: 0`, and in 318ms instead of 322ms with the default.
+
 ## 0.7.0
 
 Coverage grew: the kit's tests now reach 197 of the 213 REST routes a bot can call (165 in 0.6.x) and 66 of the 79 gateway events (64). The types are stricter: a test needs no cast for what the kit hands back, and they compile under a bot's strictest tsconfig.
