@@ -90,8 +90,14 @@ export type Pickable<G extends string = string> =
   | VoiceChannel<G>
   | Forum<G>
   | Thread<G>;
-/** A message as Discord stores it. The object is live: edits, reactions and updates show up on it. */
-export type Message = APIMessage;
+/**
+ * A message as Discord stores it. The object is live: edits, reactions and updates show up on it.
+ * `G` is the server it was sent in, so one server's member can't click another server's message.
+ * A DM belongs to no server, so the types don't check whose DM it is.
+ */
+export type Message<G extends string = string> = APIMessage & {
+  readonly [inGuild]: G;
+};
 
 /**
  * What the member enters in the form (modal) the bot opens, by each field's label: text for a text
@@ -158,7 +164,7 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
     command: string,
     options?: Record<string, OptionValue<G>>,
     form?: Form<G>,
-  ): Promise<Message>;
+  ): Promise<Message<G>>;
   /**
    * Types `typed` into `option` of `/command`, with `filled` already entered, and resolves with the
    * choices the bot suggests (its autocomplete answer). Run the command with a choice's value after.
@@ -190,7 +196,7 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
     command: string,
     member: Member<G>,
     form?: Form<G>,
-  ): Promise<Message>;
+  ): Promise<Message<G>>;
   /**
    * Right-clicks `message` while in `channel` and picks `command` from the Apps menu: a message
    * command (registered with type Message). Resolves with the reply once it's visible.
@@ -204,9 +210,9 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
   runMessageCommand(
     channel: TextChannel<G> | Thread<G>,
     command: string,
-    message: Message,
+    message: Message<G>,
     form?: Form<G>,
-  ): Promise<Message>;
+  ): Promise<Message<G>>;
   /**
    * Presses the button labelled `label` on `message` (or showing that emoji, when it has no label).
    * Resolves with the message visible afterwards: the same one when the bot updates it in place.
@@ -221,11 +227,11 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * expect(leaderboard.embeds[0]?.footer?.text).toBe("Page 2 of 3");
    * ```
    */
-  click(
-    message: Message,
+  click<H extends G>(
+    message: Message<H>,
     label: string | RegExp,
     form?: Form<G>,
-  ): Promise<Message>;
+  ): Promise<Message<H>>;
   /**
    * Picks the option labelled `label` from the select menu on `message`, or several labels for a
    * multi-select (between its min_values and max_values). Resolves with the message
@@ -241,22 +247,22 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * await alice.select(gamesMenu, ["Diablo II", "Path of Exile"]);
    * ```
    */
-  select(
-    message: Message,
+  select<H extends G>(
+    message: Message<H>,
     label: string | RegExp | (string | RegExp)[],
     form?: Form<G>,
-  ): Promise<Message>;
+  ): Promise<Message<H>>;
   /**
    * Picks members, roles or channels in the user, role, mentionable or channel select on `message`
    * that offers them, one or several (between its min_values and max_values). Resolves like the
    * label form.
    * @example await alice.select(setupPanel, [modRole, adminRole]);
    */
-  select(
-    message: Message,
+  select<H extends G>(
+    message: Message<H>,
     picks: Pickable<G> | Pickable<G>[],
     form?: Form<G>,
-  ): Promise<Message>;
+  ): Promise<Message<H>>;
   /**
    * Posts in `channel`. Files are served by the mock, so the bot can download them.
    * @example
@@ -265,13 +271,13 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * await discord.waitForMessage(generalChannel, "pong");
    * ```
    */
-  post(channel: TextChannel<G> | Thread<G>, message: UserMessage): Message;
+  post(channel: TextChannel<G> | Thread<G>, message: UserMessage): Message<G>;
   /**
    * Sends the bot a direct message. The bot needs the DirectMessages intent (and Partials.Channel)
    * to hear it, as on Discord. Read its answer with `discord.waitForDM(member, …)`.
    * @example alice.dm({ content: "!help" }); await discord.waitForDM(alice, /commands/);
    */
-  dm(message: UserMessage): Message;
+  dm(message: UserMessage): Message<never>;
   /**
    * Opens a post in `forum`: a thread whose first message is `post`, with the forum's tags named in `tags`.
    * @example
@@ -287,7 +293,7 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
   postInForum(
     forum: Forum<G>,
     post: UserMessage & { title: string; tags?: string[] },
-  ): { thread: Thread<G>; message: Message };
+  ): { thread: Thread<G>; message: Message<G> };
   /**
    * Reacts to `message` with a unicode emoji. The bot hears `messageReactionAdd` with
    * GuildMessageReactions.
@@ -297,18 +303,18 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * await discord.waitForDM(alice, "You're verified");
    * ```
    */
-  react(message: Message, emoji: string): void;
+  react(message: Message<G>, emoji: string): void;
   /** Takes back their reaction to `message`; the bot hears `messageReactionRemove`. */
-  unreact(message: Message, emoji: string): void;
+  unreact(message: Message<G>, emoji: string): void;
   /**
    * Votes in the poll on `message` for the answer labelled `answer`, or several where the poll
    * allows it. The bot hears `messagePollVoteAdd` with GuildMessagePolls. Voting again needs `unvote`
    * first, as in the Discord app.
    * @example alice.vote(poll, "Pizza");
    */
-  vote(message: Message, answer: string | string[]): void;
+  vote(message: Message<G>, answer: string | string[]): void;
   /** Takes back their vote; the bot hears `messagePollVoteRemove`. */
-  unvote(message: Message): void;
+  unvote(message: Message<G>): void;
   /**
    * Makes `stage` live with `topic`. They need Manage Channels, Mute Members and Move Members there;
    * the bot hears `stageInstanceCreate`.
@@ -369,7 +375,7 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * await discord.waitForMessage(logChannel, "edited");
    * ```
    */
-  editMessage(message: Message, content: string): void;
+  editMessage(message: Message<G>, content: string): void;
   /**
    * Deletes their own `message`, announced to the bot as MESSAGE_DELETE.
    * @example
@@ -379,7 +385,7 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    * await discord.waitForMessage(logChannel, "deleted");
    * ```
    */
-  deleteMessage(message: Message): void;
+  deleteMessage(message: Message<G>): void;
   /**
    * Kicks `member` from the Discord app: needs Kick Members and a higher role. The bot sees them
    * leave and, with View Audit Log, the audit log entry naming who did it.
@@ -446,7 +452,11 @@ export interface Member<G extends string = string> extends Handle<"member", G> {
    */
   editEvent(
     event: ScheduledEvent<G>,
-    changes: { name?: string; description?: string; start?: Date },
+    changes: {
+      name?: string;
+      description?: string;
+      start?: Date;
+    },
   ): void;
   /** Deletes an event; the bot hears `guildScheduledEventDelete`. Like `editEvent`. */
   deleteEvent(event: ScheduledEvent<G>): void;
@@ -483,7 +493,7 @@ const FIND_TIMEOUT_MS = 2000;
 class Discord {
   private client?: Client;
   /** Messages the bot created or edited since the latest action: the ones `waitForMessage` and `waitForDM` look at. */
-  private readonly written = new Set<Message>();
+  private readonly written = new Set<APIMessage>();
   private readonly markAction = () => this.written.clear();
 
   constructor(
@@ -491,7 +501,7 @@ class Discord {
     private readonly quietTimeMs: number,
   ) {
     onTestFinished(() => this.close());
-    const record = (message: Message) => {
+    const record = (message: APIMessage) => {
       if (message.author.id === mock.state.bot.id) this.written.add(message);
     };
     mock.state.on("messageCreate", record);
@@ -917,12 +927,14 @@ class Discord {
    * thread started from a message shares its id, so this finds it whatever its name.
    * @example const thread = await discord.waitForThreadFrom(alice.post(helpChannel, { content: "help?" }));
    */
-  async waitForThreadFrom(message: Message): Promise<Thread> {
+  async waitForThreadFrom<G extends string>(
+    message: Message<G>,
+  ): Promise<Thread<G>> {
     const channel = this.mock.state.requireChannel(message.channel_id);
     const started = () => {
       const thread = this.mock.state.channels.get(message.id);
       return thread && "thread_metadata" in thread
-        ? handle<Thread>(thread.id, thread.name ?? "")
+        ? handle<Thread<G>>(thread.id, thread.name ?? "")
         : undefined;
     };
     const now = started();
@@ -1076,8 +1088,10 @@ class Discord {
    * expect(discord.messages(generalChannel).map((m) => m.content)).toEqual(["!ping", "pong"]);
    * ```
    */
-  messages(channel: TextChannel | Thread): Message[] {
-    return this.mock.messagesIn(channel.id);
+  messages<G extends string>(
+    channel: TextChannel<G> | Thread<G>,
+  ): Message<G>[] {
+    return this.mock.messagesIn(channel.id) as Message<G>[];
   }
 
   /**
@@ -1089,8 +1103,10 @@ class Discord {
    * expect(discord.dms(alice)).toHaveLength(2); // Alice's !help and the bot's answer
    * ```
    */
-  dms(member: Member): Message[] {
-    return this.mock.messagesIn(this.mock.state.dmChannel(member.id).id);
+  dms(member: Member): Message<never>[] {
+    return this.mock.messagesIn(
+      this.mock.state.dmChannel(member.id).id,
+    ) as Message<never>[];
   }
 
   /**
@@ -1102,31 +1118,38 @@ class Discord {
    * all, `await discord.waitForIdle()` first.
    * @example await discord.waitForMessage(leaderboardChannel, /Bobby/);
    */
-  waitForMessage(
-    channel: TextChannel | Thread,
+  async waitForMessage<G extends string>(
+    channel: TextChannel<G> | Thread<G>,
     text: string | RegExp,
-  ): Promise<Message> {
-    return this.waitForWritten(channel.id, `#${channel.name}`, text);
+  ): Promise<Message<G>> {
+    return (await this.waitForWritten(
+      channel.id,
+      `#${channel.name}`,
+      text,
+    )) as Message<G>;
   }
 
   /**
    * Waits for a direct message the bot sent `member`, like `waitForMessage` does in a channel.
    * @example alice.dm({ content: "!help" }); await discord.waitForDM(alice, /commands/);
    */
-  waitForDM(member: Member, text: string | RegExp): Promise<Message> {
-    return this.waitForWritten(
+  async waitForDM(
+    member: Member,
+    text: string | RegExp,
+  ): Promise<Message<never>> {
+    return (await this.waitForWritten(
       this.mock.state.dmChannel(member.id).id,
       `${member.name}'s DMs`,
       text,
-    );
+    )) as Message<never>;
   }
 
   private async waitForWritten(
     channelId: string,
     place: string,
     text: string | RegExp,
-  ): Promise<Message> {
-    const wanted = (m: Message) =>
+  ): Promise<APIMessage> {
+    const wanted = (m: APIMessage) =>
       m.channel_id === channelId &&
       matches(readable(m), text, { partial: true });
     const match = this.mock
@@ -1218,7 +1241,7 @@ class MemberActor {
     command: string,
     options: Record<string, OptionValue> = {},
     form?: Form,
-  ): Promise<Message> {
+  ): Promise<APIMessage> {
     await this.untilCommandsRegistered(channel);
     await this.botSettled();
     const values = optionIds(options);
@@ -1256,7 +1279,7 @@ class MemberActor {
     command: string,
     member: Member,
     form?: Form,
-  ): Promise<Message> {
+  ): Promise<APIMessage> {
     await this.untilCommandsRegistered(channel);
     await this.botSettled();
     const state = this.mock.state;
@@ -1273,9 +1296,9 @@ class MemberActor {
   async runMessageCommand(
     channel: TextChannel | Thread,
     command: string,
-    message: Message,
+    message: APIMessage,
     form?: Form,
-  ): Promise<Message> {
+  ): Promise<APIMessage> {
     await this.untilCommandsRegistered(channel);
     await this.botSettled();
     const state = this.mock.state;
@@ -1290,19 +1313,19 @@ class MemberActor {
   }
 
   async click(
-    message: Message,
+    message: APIMessage,
     label: string | RegExp,
     form?: Form,
-  ): Promise<Message> {
+  ): Promise<APIMessage> {
     await this.botSettled();
     return this.answer(this.actor().clickButton(message, label), form);
   }
 
   async select(
-    message: Message,
+    message: APIMessage,
     picks: string | RegExp | Pickable | (string | RegExp)[] | Pickable[],
     form?: Form,
-  ): Promise<Message> {
+  ): Promise<APIMessage> {
     await this.botSettled();
     const list = Array.isArray(picks) ? picks : [picks];
     const labels = list.filter(
@@ -1331,7 +1354,7 @@ class MemberActor {
   }
 
   /** The visible reply to an action, filling and submitting the form first when the bot opens one. */
-  private async answer(run: InteractionRun, form?: Form): Promise<Message> {
+  private async answer(run: InteractionRun, form?: Form): Promise<APIMessage> {
     await run.acknowledged();
     if (!form) return run.reply();
     if (!run.modal)
@@ -1341,7 +1364,7 @@ class MemberActor {
     return this.mock.as(this.user()).submitForm(run, form).reply();
   }
 
-  post(channel: TextChannel | Thread, message: UserMessage): Message {
+  post(channel: TextChannel | Thread, message: UserMessage): APIMessage {
     return this.actor().sendMessage(
       this.mock.state.requireChannel(channel.id),
       message,
@@ -1349,7 +1372,7 @@ class MemberActor {
   }
 
   /** Sends the bot a direct message. Read its answer with `discord.waitForDM(member, …)`. */
-  dm(message: UserMessage): Message {
+  dm(message: UserMessage): APIMessage {
     return this.actor().sendMessage(
       this.mock.state.dmChannel(this.id),
       message,
@@ -1359,7 +1382,7 @@ class MemberActor {
   postInForum(
     forum: Forum,
     post: UserMessage & { title: string; tags?: string[] },
-  ): { thread: Thread; message: Message } {
+  ): { thread: Thread; message: APIMessage } {
     const { thread, message } = this.actor().forumPost(
       this.mock.state.requireChannel(forum.id),
       post,
@@ -1367,27 +1390,27 @@ class MemberActor {
     return { thread: handle(thread.id, post.title), message };
   }
 
-  editMessage(message: Message, content: string): void {
+  editMessage(message: APIMessage, content: string): void {
     this.actor().editOwnMessage(message, content);
   }
 
-  deleteMessage(message: Message): void {
+  deleteMessage(message: APIMessage): void {
     this.actor().deleteOwnMessage(message);
   }
 
-  react(message: Message, emoji: string): void {
+  react(message: APIMessage, emoji: string): void {
     this.actor().react(message, emoji);
   }
 
-  unreact(message: Message, emoji: string): void {
+  unreact(message: APIMessage, emoji: string): void {
     this.actor().unreact(message, emoji);
   }
 
-  vote(message: Message, answer: string | string[]): void {
+  vote(message: APIMessage, answer: string | string[]): void {
     this.actor().vote(message, [answer].flat());
   }
 
-  unvote(message: Message): void {
+  unvote(message: APIMessage): void {
     this.actor().removeVote(message);
   }
 
@@ -1530,7 +1553,11 @@ class MemberActor {
 
   editEvent(
     event: ScheduledEvent,
-    changes: { name?: string; description?: string; start?: Date },
+    changes: {
+      name?: string;
+      description?: string;
+      start?: Date;
+    },
   ): void {
     this.markAction();
     editScheduledEvent(
