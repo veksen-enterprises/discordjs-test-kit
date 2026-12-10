@@ -541,6 +541,18 @@ it("refuses a bulk ban that bans nobody", async () => {
   expect((await refusal(result)).code).toBe(500000);
 });
 
+it("refuses a bulk ban to a bot with Ban Members but not Manage Server", async () => {
+  // Arrange
+  const { guild, record, alice } = await start(Permission.BanMembers);
+
+  // Act
+  const result = guild.members.bulkBan([alice.id]);
+
+  // Assert
+  expect((await refusal(result)).code).toBe(50013);
+  expect(record.bans.has(alice.id)).toBe(false);
+});
+
 it("reorders channels with Manage Channels, and the bot hears each move", async () => {
   // Arrange
   const { guild, record } = await start(Permission.ManageChannels);
