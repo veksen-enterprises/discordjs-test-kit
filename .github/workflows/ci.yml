@@ -19,6 +19,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+      # The oldest TypeScript the peer range allows reads the published types, which use NoInfer (5.4).
+      - run: npx -y -p typescript@5.4 tsc -p test/consumer
 
   # Every Node LTS line still supported: 22 (sin-bot, and the engines floor), 24 (d2armory) and 26
   # (Active LTS since 2026-10-28). One more run installs the lowest discord.js and vitest the peer
