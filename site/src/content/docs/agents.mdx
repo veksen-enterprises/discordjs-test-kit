@@ -1,0 +1,44 @@
+---
+title: Get started with your agent
+description: Hand your coding agent one prompt, and it installs the kit, reads the skill that ships with it, and writes the bot's tests.
+---
+
+The package ships a skill: a guide written for coding agents, covering how to set up the bot, one way to do each action, what to test and how to read the kit's errors. It's the same text as the [testing guide](/testing-guide/).
+
+## 1. Paste this prompt
+
+At the root of your bot's repo, in Claude Code or any coding agent:
+
+```text
+Add tests for this discord.js bot with discordjs-test-kit.
+1. Install it: npm install --save-dev discordjs-test-kit vitest
+2. Read node_modules/discordjs-test-kit/skills/discordjs-test-kit/SKILL.md and follow it.
+3. Make the bot's Client accept client options, as the skill shows.
+4. Write one test per thing a user does with the bot: each slash command, button and message flow, acting as members and asserting what they see.
+5. Run the tests. If one fails with "unhandled requests", the kit doesn't model that Discord route yet: tell me which, and don't stub it. If one fails on the bot's behaviour, show me.
+```
+
+The prompt points at the skill inside `node_modules`, so the agent reads the version you installed.
+
+## 2. Keep the skill loaded
+
+Agents don't look in `node_modules` for skills on their own. To have the skill picked up in later sessions without the prompt:
+
+```sh
+npm i -D skills-npm && npx skills-npm setup
+```
+
+[skills-npm](https://github.com/antfu/skills-npm) links the skill into `.claude/skills/` (and `.agents/skills/` for other agents), and adds a `prepare` script that relinks it after each install. The link points into `node_modules`, so upgrading the kit upgrades the skill. Or copy `node_modules/discordjs-test-kit/skills/discordjs-test-kit/` into `.claude/skills/` yourself.
+
+## 3. When the agent reads the docs on the web
+
+Before the kit is installed, an agent can read these docs as plain text:
+
+- [`/llms.txt`](/llms.txt): an index of the files below
+- [`/llms-small.txt`](/llms-small.txt): the guides, without the API reference
+- [`/llms-full.txt`](/llms-full.txt): everything, the API reference included
+
+## What to expect
+
+- The agent changes one thing in the bot: its `Client` takes client options. Everything else runs as it ships.
+- A test fails with `unhandled requests` when the bot calls a Discord route the kit doesn't model yet. The prompt tells the agent to report it rather than stub it. [Open an issue](https://github.com/veksen-enterprises/discordjs-test-kit/issues) with the route.
