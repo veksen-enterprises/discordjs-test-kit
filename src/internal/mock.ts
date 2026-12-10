@@ -895,14 +895,15 @@ export class DiscordMock {
         generation++;
         runnable.clearTimeout(quiet);
         const started = generation;
-        const quietFor = runnable.now() - this.lastActivityAt;
-        quiet =
-          this.inFlight === 0
-            ? runnable.setTimeout(
-                () => confirm(QUIET_CONFIRM_TURNS, started),
-                Math.max(0, quietMs - quietFor),
-              )
-            : undefined;
+        if (this.inFlight > 0) return;
+        const left = quietMs - (runnable.now() - this.lastActivityAt);
+        // Already quiet long enough: a 0ms timer would still cost a timer phase (1ms in Node).
+        if (left <= 0) confirm(QUIET_CONFIRM_TURNS, started);
+        else
+          quiet = runnable.setTimeout(
+            () => confirm(QUIET_CONFIRM_TURNS, started),
+            left,
+          );
       };
       const deadline = runnable.setTimeout(() => {
         cleanup();
