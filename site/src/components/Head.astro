@@ -1,0 +1,11 @@
+---
+import Default from "@astrojs/starlight/components/Head.astro";
+// The stylesheet names the font, so without a preload the browser finds it only after the CSS
+// arrives and paints the fallback first. Only the Latin body font: code blocks keep their width
+// in the fallback (src/styles/custom.css), so JetBrains Mono can swap in late without a shift.
+// A relative path because the package exports only its CSS.
+import archivo from "../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url";
+---
+
+<Default />
+<link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
